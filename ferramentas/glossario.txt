@@ -12,3 +12,4 @@ ticket=avg_order media_recife=mean_recife media_natal=mean_natal media_olinda=me
 aves=birds especie=species preco_folha=price_per_sheet media_folhas=mean_sheets media_alunos=mean_students em_branco=n_blank cod_cliente=customer_code faixa=band faixas=bands cheia=full meia=half_full previsto=predicted folha_nova=new_sheet nadadeira=flipper cabe=fits relacao=relation erro=error
 prever=forecast
 .data=.data
+cent=cent cento=cento por=por per=per troca=troca sete=sete seven=seven

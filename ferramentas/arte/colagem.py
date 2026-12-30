@@ -66,7 +66,13 @@ class Colagem:
             s = cv2.GaussianBlur(m, (0, 0), max(.6, dist * q * .62)); M = np.float32([[1, 0, dist * q * .30], [0, 1, dist * q * .62]]); s = cv2.warpAffine(s, M, (w, h)); base = self.im[y0:y1, x0:x1, 3]
             self._poe(cx, np.float32([.10, .07, .09]), s * sombra * np.clip(base * 1.0, 0, 1))
         yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float64); X, Y = (xx + .5) / q, (yy + .5) / q
-        if isinstance(tinta, Banho): u, v = (mapa(X, Y) if mapa else (X, Y)); cor = tinta.olha(u, v, veio)
+        if isinstance(tinta, Banho):
+            u, v = (mapa(X, Y) if mapa else (X, Y))
+            if tinta.seco: cor = tinta.olha(u, v, veio)
+            else:  # tanque lido direto: nove leituras por ponto, para o veio fino não sair serrilhado
+                cor = 0
+                for a in (-1, 0, 1):
+                    for b in (-1, 0, 1): U, V = X + a / (3 * q), Y + b / (3 * q); U, V = mapa(U, V) if mapa else (U, V); cor = cor + tinta.olha(U, V, veio) / 9
         else: cor = np.broadcast_to(COR[tinta] if isinstance(tinta, str) else np.float32(tinta), (h, w, 3)).copy()
         cor = papel(cor, self.sem * 97 + self.n, .8) * tom
         dt = cv2.distanceTransform((m > .5).astype(np.uint8), cv2.DIST_L2, 5) / q

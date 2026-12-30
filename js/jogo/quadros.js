@@ -105,34 +105,41 @@ const AJUDA = [
   [/incompatible types|Can't combine/, () => L('Os dois lados têm tipos diferentes, como texto e número. Deixe os dois iguais antes.', 'The two sides have different types, such as text and number. Make them match first.')],
   [/there is no package/, () => L('Este pacote não vem no jogo. Os que vêm são os do tidyverse, broom e testthat.', 'This package isn\'t in the game. The ones included are tidyverse, broom and testthat.')],
   [/unused argument/, () => L('A função não conhece um dos argumentos. Confira o nome dele.', 'The function doesn\'t know one of the arguments. Check its name.')],
+  [/quit\(\) is not/, () => L('Aqui o R fica aberto o tempo todo: não há como sair dele, nem precisa.', 'R stays open here: there is no way to quit it, and no need.')],
+  [/help pages/, () => L('As páginas de ajuda não vêm no jogo, para o R abrir mais rápido. No RStudio, `?mean` abre a ajuda ao lado.', 'The help pages aren\'t in the game, so R opens faster. In RStudio, `?mean` opens the help on the side.')],
+  [/base graphics/, () => L('Os gráficos daqui são os do ggplot2: `library(ggplot2)` e `ggplot()`. O `plot()` funciona no R do seu computador.', 'Charts here are the ggplot2 ones: `library(ggplot2)` and `ggplot()`. `plot()` works in R on your computer.')],
   [/on a new line/, () => L('O `+` precisa ficar no fim da linha, nunca no começo da próxima.', 'The `+` must sit at the end of the line, never at the start of the next.')],
 ];
-const explicaErro = e => { for (const [re, f] of AJUDA) { const m = e.msg.match(re); if (m) return f(m); } return null; };
-function quadroErro(e) { const aj = explicaErro(e); return h('div', { class: 'quadro q-erro' }, h('p', { class: 'q-tit' }, h('span', { 'aria-hidden': 'true' }, '✕ '), e.linha ? L(`O R parou na linha ${e.linha}`, `R stopped at line ${e.linha}`) : L('O R parou', 'R stopped')), aj ? rico(aj) : null, h('pre', { class: 'saida', tabindex: '0', role: 'region', 'aria-label': L('Mensagem do R', 'R message') }, e.msg)); }
+const explicaErro = (e, cod = '') => { if (/unexpected|invalid multibyte|\\u20/.test(e.msg) && /[“”‘’]/.test(cod)) return L('Há aspas curvas (“ ”) no código. O R só entende as retas: `"`. O teclado do celular às vezes troca sozinho.', 'There are curly quotes (“ ”) in the code. R only understands straight ones: `"`. Phone keyboards sometimes swap them.'); for (const [re, f] of AJUDA) { const m = e.msg.match(re); if (m) return f(m); } return null; };
+function quadroErro(e, cod) { const aj = explicaErro(e, cod); return h('div', { class: 'quadro q-erro' }, h('p', { class: 'q-tit' }, h('span', { 'aria-hidden': 'true' }, '✕ '), e.linha ? L(`O R parou na linha ${e.linha}`, `R stopped at line ${e.linha}`) : L('O R parou', 'R stopped')), aj ? rico(aj) : null, h('pre', { class: 'saida', tabindex: '0', role: 'region', 'aria-label': L('Mensagem do R', 'R message') }, e.msg)); }
 // o que o código mostrou, na ordem: tabelas, textos, gráficos, avisos e o erro
-export function mostraSaida(r) {
-  return r.sai.map(x => (x.t === 'tabela' ? quadroTabela(x) : x.t === 'grafico' ? h('div', { class: 'quadro q-graf' }, grafico(x.spec)) : x.t === 'texto' ? quadroSaida(x.txt) : x.t === 'erro' ? quadroErro(x) : h('div', { class: `quadro q-aviso q-${x.t}` }, h('p', { class: 'q-tit' }, x.t === 'aviso' ? L('Aviso do R', 'R warning') : L('Mensagem do R', 'R message')), h('pre', { class: 'saida' }, x.msg))));
+export function mostraSaida(r, cod) {
+  return r.sai.map(x => (x.t === 'tabela' ? quadroTabela(x) : x.t === 'grafico' ? h('div', { class: 'quadro q-graf' }, grafico(x.spec)) : x.t === 'texto' ? quadroSaida(x.txt) : x.t === 'erro' ? quadroErro(x, cod) : h('div', { class: `quadro q-aviso q-${x.t}` }, h('p', { class: 'q-tit' }, x.t === 'aviso' ? L('Aviso do R', 'R warning') : L('Mensagem do R', 'R message')), h('pre', { class: 'saida' }, /packages are already installed here/.test(x.msg) ? L('Os pacotes já vêm instalados aqui. Basta o `library()`.', 'The packages are already installed here. Just use `library()`.').replace(/`/g, '') : x.msg))));
 }
 export const mostraPassos = r => (r.passos?.length ? h('details', { class: 'filme' }, h('summary', {}, L(`Ver a tabela passo a passo (${r.passos.length} passos)`, `See the table step by step (${r.passos.length} steps)`)), h('ol', { class: 'passos' }, r.passos.map((p, i) => h('li', { class: 'ps' }, h('div', { class: 'ps-cod' }, h('pre', {}, h('code', {}, i ? '|> ' : '', colorir(p.rot)))), quadroTabela(p.tab, { compara: i ? r.passos[i - 1].tab : null, rotulo: L(`filme, passo ${i + 1}`, `replay, step ${i + 1}`) }))))) : null);
 // o corredor comum: editor + Rodar + resultado. O exercício acrescenta a conferência; a oficina, os arquivos para baixar
-export function corredor({ codigo, arquivo, antes, casos = [], comLacuna, aoRodar }) {
+const rascunhos = new Map(); // o que foi escrito e ainda não valeu continua lá se a pessoa sair e voltar, ou trocar o idioma
+export function corredor({ codigo, arquivo, antes, casos = [], comLacuna, aoRodar, guardar }) {
   let ult = null, rodando = false; const painel = h('div', { class: 'cd-painel' }), estado = h('p', { class: 'cd-estado', role: 'status' });
-  const ed = criarEditor({ codigo, comLacuna, rotulo: L(`Editor de R: ${arquivo}`, `R editor: ${arquivo}`), aoMudar: () => { if (ult) { painel.classList.add('velha'); ult = null; } }, aoRodar: () => { if (!rodando) executa(); } });
+  const ed = criarEditor({ codigo: rascunhos.get(guardar) ?? codigo, comLacuna, rotulo: L(`Editor de R: ${arquivo}`, `R editor: ${arquivo}`), aoMudar: v => { if (guardar) { if (v === codigo) rascunhos.delete(guardar); else rascunhos.set(guardar, v); } if (ult) { painel.classList.add('velha'); ult = null; } }, aoRodar: () => { if (!rodando) executa(); } });
   const bRodar = h('button', { type: 'button', class: 'btn azul cd-rodar', onclick: () => (rodando ? parar() : executa()) }, L('Rodar', 'Run')), espera = (a, b) => { limpar(estado).append(a, b || ''); };
   async function executa() {
-    if (rodando) return null; rodando = true; bRodar.textContent = L('Parar', 'Stop');
+    if (rodando) return null;
+    const falta = !ed.valor.replace(/#.*/g, '').trim() ? L('Ainda não há código para rodar. Escreva uma linha no editor.', 'There is no code to run yet. Write a line in the editor.') : /(^|[^\w.])___/.test(ed.valor.replace(/#.*/g, '')) ? L('Ainda há uma lacuna. Troque cada `___` pelo que falta.', 'There is still a blank. Replace each `___` with what is missing.') : '';
+    if (falta) { ult = { falta: falta.replace(/`/g, '') }; limpar(painel); espera(rico(falta, 'span')); anunciar(ult.falta); return ult; }
+    rodando = true; bRodar.textContent = L('Parar', 'Stop');
     const lento = setTimeout(() => espera(L('Abrindo o R (uns 10 MB, só na primeira vez)…', 'Opening R (about 10 MB, first time only)…')), 700), texto = ed.valor;
     const r = await rodar({ codigo: texto, antes, casos }, () => { clearTimeout(lento); espera(L('Rodando…', 'Running…')); }); clearTimeout(lento); rodando = false; bRodar.textContent = L('Rodar', 'Run'); painel.classList.remove('velha');
     if (r.semR) { ult = { semR: true }; limpar(painel); limpar(estado).append(h('b', {}, L('O R não abriu. ', 'R didn\'t open. ')), L('Ele vem da internet, e a conexão pode ter caído. O seu código continua aqui.', 'It comes from the internet, and the connection may have dropped. Your code is still here.'), ' ', h('button', { type: 'button', class: 'btn vazado mini', onclick: executa }, t('tentarDeNovo'))); anunciar(estado.textContent); return ult; }
     if (r.parou) { ult = { parou: r.parou }; limpar(painel); espera(r.parou === 'Parado' ? L('Parado.', 'Stopped.') : L('Passou de 12 segundos sem terminar. Procure um laço que não acaba.', 'It ran for over 12 seconds without finishing. Look for a loop that never ends.')); anunciar(estado.textContent); return ult; }
     espera(''); ult = r; const vazio = !r.sai.length ? h('p', { class: 'small' }, L('Rodou sem mostrar nada. Escreva o nome de um objeto sozinho numa linha para ver o que há nele.', 'It ran without showing anything. Write an object\'s name alone on a line to see what\'s in it.')) : null;
-    limpar(painel).append(aoRodar?.(r), vazio, mostraSaida(r), mostraPassos(r)); if (ed.valor !== texto) { ult = null; painel.classList.add('velha'); } return r;
+    limpar(painel).append(aoRodar?.(r), vazio, mostraSaida(r, texto), mostraPassos(r)); if (ed.valor !== texto) { ult = null; painel.classList.add('velha'); } return r;
   }
-  preparar(); return { ed, painel, estado, bRodar, executa, ult: () => ult, limpar: () => { limpar(painel); espera(''); } };
+  preparar(); return { esquecer: () => rascunhos.delete(guardar), ed, painel, estado, bRodar, executa, ult: () => ult, limpar: () => { limpar(painel); espera(''); } };
 }
 export function codigo(ex) {
   const falha = (c, i) => (c.ok ? '' : /object '(\w+)' not found/.test(c.erro?.msg || c.falta || '') ? L(`Ainda não existe um objeto chamado ${RegExp.$1}.`, `There is no object called ${RegExp.$1} yet.`) : c.erro ? L(`Com ${i ? 'outros dados' : 'estes dados'}, o R parou: ${c.erro.msg.split('\n')[0]}`, `With ${i ? 'other data' : 'this data'}, R stopped: ${c.erro.msg.split('\n')[0]}`) : c.falta || '');
-  const K = corredor({ codigo: tx(ex.inicial), arquivo: tx(ex.arquivo), antes: tx(ex.antes), comLacuna: tx(ex.inicial).includes('___'), casos: ex.casos.map(c => ({ antes: c.antes ? tx(c.antes) : null, teste: tx(c.teste) })),
+  const K = corredor({ codigo: tx(ex.inicial), arquivo: tx(ex.arquivo), guardar: `${ex.arquivo?.pt ?? ex.arquivo}|${ex.enunciado?.pt ?? ''}`, antes: tx(ex.antes), comLacuna: tx(ex.inicial).includes('___'), casos: ex.casos.map(c => ({ antes: c.antes ? tx(c.antes) : null, teste: tx(c.teste) })),
     aoRodar: r => { if (r.erro && r.sai.at(-1)?.t === 'erro') return null; anunciar(L(`${r.casos.filter(c => c.ok).length} de ${r.casos.length} certos`, `${r.casos.filter(c => c.ok).length} of ${r.casos.length} right`)); return varal(r.casos.map((c, i) => [ex.casos[i].nome, c.ok, falha(c, ex.casos[i].antes)])); } });
   return {
     el: h('div', { class: 'cd' }, (ex.dados || []).map(d => quadroTabela(d.tab, { nome: d.nome })), ex.fixo ? quadroCodigo(ex.fixo) : null, h('div', { class: 'quadro q-editor' }, h('p', { class: 'q-tit' }, h('code', {}, tx(ex.arquivo)), h('small', {}, L('você escreve aqui', 'you write here'))), K.ed.el, h('div', { class: 'cd-pe' }, K.bRodar, K.estado)), K.painel),
@@ -141,12 +148,13 @@ export function codigo(ex) {
     async conferir() {
       let r = K.ult()?.casos ? K.ult() : await K.executa(); while (r?.casos && !K.ult()) r = await K.executa(); // mexeram no código durante a execução: vale o que está escrito agora
       if (!r) return { vazio: L('Espere o R terminar.', 'Wait for R to finish.') };
+      if (r.falta) return { vazio: r.falta };
       if (r.semR) return { vazio: L('O R não abriu, então não dá para conferir agora. Tente de novo ou siga sem rodar.', 'R didn\'t open, so it can\'t be checked now. Try again or go on without running it.'), semMotor: true };
       if (r.parou) return { ok: false, msg: L('O código não terminou de rodar.', 'The code didn\'t finish running.'), detalhe: 'tempo' };
       if (r.ok) return { ok: true, detalhe: 'r' };
       const i = r.casos.findIndex(c => !c.ok), er = r.casos.filter(c => !c.ok).length;
       return { ok: false, quase: er === 1 && r.casos.length > 2, porque: r.casos[i].erro ? null : ex.casos[i].porque, msg: r.erro ? L('O código parou com erro. A explicação está logo acima.', 'The code stopped with an error. The explanation is just above.') : L(`${er} de ${r.casos.length} conferências com ✕. Veja a lista logo acima.`, `${er} of ${r.casos.length} checks with ✕. See the list just above.`), detalhe: `casos ${er}` };
     },
-    travar() { K.ed.travar(); K.bRodar.disabled = true; },
+    travar() { K.esquecer(); K.ed.travar(); K.bRodar.disabled = true; },
   };
 }

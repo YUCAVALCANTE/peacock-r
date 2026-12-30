@@ -92,8 +92,8 @@ export function telaMissao(C, raiz, id) {
     let conferindo = false;
     async function conferir() {
       if (resolvido || conferindo) return;
-      conferindo = true; bVer.disabled = true;
-      const r = await x.conferir(); conferindo = false; bVer.disabled = false;
+      conferindo = true; bVer.setAttribute('aria-disabled', 'true'); // sem disabled: o foco do teclado fica no botão
+      const r = await x.conferir(); conferindo = false; bVer.removeAttribute('aria-disabled');
       if (!retorno.isConnected) return; // a pessoa saiu enquanto o R rodava
       retorno.hidden = false;
       if (r.vazio) { limpar(retorno).append(h('p', { class: 'retorno-tit' }, r.vazio)); retorno.className = 'retorno aviso'; if (r.semMotor) retorno.append(semMotor()); anunciar(r.vazio); mostrar(retorno); return; }

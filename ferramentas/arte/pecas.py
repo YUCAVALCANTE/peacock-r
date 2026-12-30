@@ -124,7 +124,8 @@ def atelie(_):
 # ---------- selos e ícones ----------
 def fig(C, n, q, cor="marfim", s=1.0):
     """Figuras recortadas em papel liso, para os selos."""
-    T = lambda *p: [(q + a * s, q + b * s) for a, b in p]; L = lambda p, *a, **k: C.peca(p, a[0] if a else cor, **{**dict(volume=.3, beira=0, sombra=.45, dist=2), **k})
+    T = lambda *p: [(q + a * s, q + b * s) for a, b in p]; L = lambda p, *a, **k: C.peca(p, a[0] if a else cor, **{**dict(volume=.06, beira=0, sombra=.5, dist=1.3), **k})
+    if n == "vetor": [L(ret(q + x * s, q - 13 * s, 22 * s, 26 * s, 2), "mel" if i == 1 else cor) for i, x in enumerate((-37, -11, 15))]
     if n == "gota": L(suave(T((0, -36), (14, -12), (24, 10), (14, 30), (0, 34), (-14, 30), (-24, 10), (-14, -12)), True))
     if n == "caderno": L(ret(q - 30 * s, q - 34 * s, 60 * s, 68 * s, 4)); [L(ret(q - 18 * s, q + y * s, w * s, 4 * s), "cafe", sombra=0, volume=0) for y, w in ((-20, 40), (-6, 34), (8, 40), (20, 22))]
     if n == "barras": [L(ret(q + x * s, q + (30 - v) * s, 14 * s, v * s)) for x, v in ((-34, 58), (-14, 44), (6, 30), (26, 18))]
@@ -136,7 +137,7 @@ def fig(C, n, q, cor="marfim", s=1.0):
     if n == "tres": [L(suave(T((x, -22), (x + 9, -4), (x + 11, 10), (x, 20), (x - 11, 10), (x - 9, -4)))) for x in (-28, 0, 28)]
     if n == "pente": L(ret(q - 36 * s, q - 26 * s, 72 * s, 14 * s, 3)); [L(ret(q + (-33 + i * 10) * s, q - 13 * s, 5 * s, 42 * s)) for i in range(7)]
     if n == "rlogo": L(ret(q - 34 * s, q - 30 * s, 68 * s, 60 * s, 4)); [L(np.array(T((-22, y - 5), (-14, y), (-22, y + 5), (-22, y + 1.6), (-19, y), (-22, y - 1.6))), "azul", sombra=0, volume=0) for y in (-14, 4)]; [L(ret(q - 6 * s, q + (y - 2) * s, w * s, 4 * s), "cafe", sombra=0, volume=0) for y, w in ((-14, 30), (4, 22), (19, 12))]
-SELO = {"primeira": ("gota", 1), "ato-1": ("gota", 2), "ato-2": ("pente", 5), "ato-3": ("barras", 9), "ato-4": ("laco", 11), "cacador": ("seta", 7), "provas": ("rlogo", 10), "transferir": ("certo", 8), "calibrado": ("alvo", 6), "revisao": ("volta", 4), "sequencia": ("tres", 3), "projeto": (None, 12), "oficina": ("pente", 12)}
+SELO = {"primeira": ("gota", 1), "ato-1": ("vetor", 2), "ato-2": ("pente", 5), "ato-3": ("barras", 9), "ato-4": ("laco", 11), "cacador": ("seta", 7), "provas": ("rlogo", 10), "transferir": ("certo", 8), "calibrado": ("alvo", 6), "revisao": ("volta", 4), "sequencia": ("tres", 3), "projeto": (None, 9), "oficina": ("pente", 12)}
 def selo(n):
     f, k = SELO[n]; C = Colagem(160, 160, 2, 60 + k); r = np.linspace(0, 2 * math.pi, 144, endpoint=False); C.peca(np.stack([80 + (75 + 2.2 * np.cos(r * 24)) * np.cos(r), 80 + (75 + 2.2 * np.cos(r * 24)) * np.sin(r)], 1), tanque(k)[0], girado(0, -40, -40, 1.25), volume=.2, beira=0, sombra=0, raio=8); C.peca(tira(np.stack([80 + (74 + 2.2 * np.cos(r * 24)) * np.cos(r), 80 + (74 + 2.2 * np.cos(r * 24)) * np.sin(r)], 1)[[*range(144), 0]], [1.5, 1.5]), 'noite', volume=0, beira=0, sombra=0)
     if f: C.peca(elipse(80, 80, 54), "noite", volume=.2, beira=0, sombra=.4, dist=2, raio=6); C.peca([elipse(80, 80, 52.4)], "noite", volume=0, beira=0, sombra=0); [C.peca(tira(elipse(80, 80, 50, n=80)[[*range(80), 0]], [.7, .7]), "mel", volume=0, beira=0, sombra=0)]; fig(C, f, 80, s=.94)
@@ -173,15 +174,18 @@ def icones(_):
     C = Colagem(256, 256, 2, 3); C.peca(ret(0, 0, 256, 256), tanque(12)[0], girado(0, 0, 0, .9), volume=0, beira=0, sombra=0); C.peca(elipse(128, 128, 104), "marfim", volume=0, beira=0, sombra=.4, dist=4); d = C.solta(); g = aves.peacock("normal", 2, cauda=False).solta().crop((476, 116, 896, 536)).resize((512, 512), Image.LANCZOS); yy, xx = np.mgrid[0:512, 0:512]; al = np.clip((206 - np.hypot(xx - 256, yy - 256)), 0, 1); g.putalpha(Image.fromarray((np.asarray(g)[..., 3] * al).astype(np.uint8))); d.alpha_composite(g)
     for n, t in (("icone-512", 512), ("icone-192", 192), ("apple-touch-icon", 180), ("favicon-32", 32)): grava(d, f"{n}.png", tam=(t, t))
 def og(_):
-    a = lambda n: Image.open(f"{OUT}/{n}.webp").convert("RGBA"); im = a("fundo").resize((1200, 750)).crop((0, 60, 1200, 690)); at = a("atelie"); at = at.crop((650, 0, 1920, 700)).resize((1200, 661)); al = np.asarray(at).copy(); al[:, :, 3] = (al[:, :, 3] * np.clip((np.arange(1200) - 330) / 160, 0, 1)[None]).astype(np.uint8); im.alpha_composite(Image.fromarray(al, "RGBA"), (0, 25))
+    a = lambda n: Image.open(f"{OUT}/{n}.webp").convert("RGBA"); im = a("fundo").resize((1200, 750)).crop((0, 60, 1200, 690)); at = a("atelie"); at = at.crop((590, 0, 1920, 700)).resize((1257, 661)); im.alpha_composite(at.crop((0, 0, 1040, 605)), (160, 25))
     p = a("leque"); p.thumbnail((640, 640)); im.alpha_composite(p, (1200 - p.width - 14, 630 - p.height - 12)); l = a("logo"); l.thumbnail((500, 200)); im.alpha_composite(l, (52, 96))
     f = ImageFont.truetype(f"{FT}/alegreya-sans-latin-700-normal.ttf", 42); d = ImageDraw.Draw(im); [d.text((60, 250 + i * 50), t, font=f, fill="#12203c") for i, t in enumerate(("Aprenda R e conte", "histórias com dados"))]; grava(im.convert("RGB"), "og.jpg")
+def tirinha(_):
+    """A prateleira de papel onde o Peacock pisa nas telas de missão."""
+    C = Colagem(260, 26, 2.4, 71); C.peca(beira_rasgada(260, 24, 2, 9, 1), faixa(260, ATOS[1][0], 87, "anil"), lambda X, Y: (X, Y), volume=.2, beira=.9, sombra=.4, dist=1.6); C.peca(ret(5, 5.4, 250, 1), "ouro", volume=0, beira=0, sombra=0); grava(C, "tira.webp", 88)
 def cenas(a): grava(cena(*a), f"cena-{a[0]:02d}-{a[1]}.webp", 80, (620, 446))
 G = {"corpo": (corpo, [("peacock", h, 1100) for h in ("normal", "pisca", "feliz", "preocupa", "explica")] + [("leque", "normal", 900), ("pavoa", "normal", 700), ("galinhola", "normal", 700), ("faisao", "normal", 860)]),
      "retrato": (retrato, [("peacock", "normal"), ("peacock", "feliz"), ("peacock", "preocupa"), ("pavoa", "normal"), ("galinhola", "normal"), ("faisao", "normal")]),
      "painel": (painel, [1, 2, 3, 4]), "caixa": (caixa, ["linha", "forte", "certa", "errada", "pontos", "botao"]), "botao": (botao, [0]), "livro": (livro, [1, 2, 3, 4]),
      "fundo": (fundo, [("fundo", 1600, 1000, ((60, 190, 330, "azul"), (1560, 760, 380, "turquesa"), (1420, 60, 190, "vinho"), (170, 940, 210, "ouro"))), ("fundo-cel", 780, 1560, ((30, 260, 270, "azul"), (770, 1130, 310, "turquesa"), (700, 90, 170, "vinho"), (60, 1470, 210, "ouro")))]),
-     "atelie": (atelie, [0]), "cena": (cenas, [(n, e) for n in range(1, 13) for e in ("sem", "meio", "pronto")]), "selo": (selo, list(SELO)), "mesa": (mesa, ["oficina", "revisao", "diario", "conquistas", "ja-sei", "certificado"]), "logo": (logo, [0]), "icones": (icones, [0])}
+     "tira": (tirinha, [0]), "atelie": (atelie, [0]), "cena": (cenas, [(n, e) for n in map(int, os.environ.get("MUNDOS", "1 2 3 4 5 6 7 8 9 10 11 12").split()) for e in os.environ.get("ESTADOS", "sem meio pronto").split()]), "selo": (selo, list(SELO)), "mesa": (mesa, ["oficina", "revisao", "diario", "conquistas", "ja-sei", "certificado"]), "logo": (logo, [0]), "icones": (icones, [0])}
 if __name__ == "__main__":
     qs = [k for k in (sys.argv[2:] or G) if k != "og"]
     with ProcessPoolExecutor(4) as ex: [x.result() for x in [ex.submit(G[k][0], a) for k in qs for a in G[k][1]]]

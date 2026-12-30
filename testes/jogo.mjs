@@ -103,7 +103,7 @@ await p.goto(`${BASE}#/fontes`); await p.locator('.papel h1').waitFor(); ok(awai
 { const c5 = await b.newContext({ locale: 'pt-BR' }); const g = await c5.newPage(); g.setDefaultTimeout(60000);
   const k = C.missoes.m01b.etapas.findIndex(x => x.tipo === 'codigo') + 1;
   await g.addInitScript(([c, passo]) => localStorage.setItem(c, JSON.stringify({ v: 1, missoes: { m01a: { etapas: {}, previsoes: {}, erros: [], concluida: true }, m01b: { etapas: {}, previsoes: {}, erros: [], passo } } })), [CHAVE, k]);
-  await g.goto(`${BASE}#/missao/m01b`); await g.locator('.cd-rodar').waitFor(); await botao(g, 'Verificar').click();
+  await g.goto(`${BASE}#/missao/m01b`); await g.locator('.cd-rodar').waitFor(); await g.locator('.foco-corpo .ed-area').fill('folhas <- c(1, 2)\ntotal <- 1'); await botao(g, 'Verificar').click();
   await responder(g, C.missoes.m01b.etapas[k - 1]);
   ok(await g.locator('.retorno.ok').waitFor().then(() => true, () => false), 'código mudado durante a execução: confere o texto de agora'); await c5.close(); }
 
@@ -111,7 +111,7 @@ await p.goto(`${BASE}#/fontes`); await p.locator('.papel h1').waitFor(); ok(awai
 { const c4 = await b.newContext({ locale: 'pt-BR' }); await semR(c4); const g = await c4.newPage(); g.setDefaultTimeout(30000);
   const k = C.missoes.m01b.etapas.findIndex(x => x.tipo === 'codigo') + 1;
   await g.addInitScript(([c, passo]) => localStorage.setItem(c, JSON.stringify({ v: 1, missoes: { m01a: { etapas: {}, previsoes: {}, erros: [], concluida: true }, m01b: { etapas: {}, previsoes: {}, erros: [], passo } } })), [CHAVE, k]);
-  await g.goto(`${BASE}#/missao/m01b`); await g.locator('.cd-rodar').click();
+  await g.goto(`${BASE}#/missao/m01b`); await responder(g, C.missoes.m01b.etapas[k - 1]); await g.locator('.cd-rodar').click();
   ok(await g.locator('.cd-estado button').waitFor().then(() => true, () => false), 'sem o R, avisa e oferece tentar de novo'); await c4.close(); }
 
 // falha ao baixar o conteúdo: avisa e deixa tentar de novo

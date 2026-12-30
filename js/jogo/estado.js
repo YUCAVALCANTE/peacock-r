@@ -5,70 +5,124 @@ const VERSAO = 1;
 const novo = () => ({
   v: VERSAO,
   ajustes: { textoMaior: false, contraste: false, animacoes: null, sons: true, metricas: true },
-  missoes: {}, licoes: {}, dias: [], meta: { porSemana: 0 }, revisao: {}, revisoes: [], antesVisto: false, diagnostico: false, xp: 0,
+  missoes: {}, licoes: {}, dias: [], meta: { porSemana: 0 }, revisao: {}, revisoes: [], antesVisto: false, diagnostico: false, xp: 0, rascunho: null, zero: 0,
 });
 
 let E = novo(), disponivel = true, aoSalvar = () => {};
 export function quandoSalvar(fn) { aoSalvar = fn; }
 
+// O que vem do aparelho ou da nuvem pode estar estragado por dentro: cada campo volta ao tipo certo em vez de travar o jogo.
+const objeto = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+const lista = x => (Array.isArray(x) ? x : []);
+function arrumar(j) {
+  const n = novo(), missoes = {};
+  for (const [id, m] of Object.entries(objeto(j.missoes))) if (m && typeof m === 'object') missoes[id] = { ...m, etapas: objeto(m.etapas), previsoes: objeto(m.previsoes), erros: lista(m.erros) };
+  const revisao = Object.fromEntries(Object.entries(objeto(j.revisao)).filter(([, r]) => r && typeof r === 'object'));
+  return { ...n, ...j, ajustes: { ...n.ajustes, ...objeto(j.ajustes) }, missoes, licoes: objeto(j.licoes), dias: lista(j.dias).filter(Number.isFinite), meta: { ...n.meta, ...objeto(j.meta) }, revisao, revisoes: lista(j.revisoes), xp: Number(j.xp) || 0 };
+}
+// Duas abas abertas gravam no mesmo lugar. Antes de gravar, o que a outra aba escreveu é lido e juntado.
+let gravado = null, aoVirDeFora = () => {};
+export function quandoVierDeFora(fn) { aoVirDeFora = fn; }
+function doAparelho() {
+  const bruto = localStorage.getItem(CHAVE);
+  if (!bruto || bruto === gravado) return null;
+  gravado = bruto;
+  try { const j = JSON.parse(bruto); return j && j.v === VERSAO ? arrumar(j) : null; } catch { return null; }
+}
+function juntarAparelho(ajustes) {
+  const d = doAparelho(); if (!d) return false;
+  if ((d.limpo || 0) > (E.limpo || 0)) { const aj = E.ajustes; E = d; if (!ajustes) E.ajustes = aj; return true; } // a outra aba apagou tudo
+  if ((d.limpo || 0) < (E.limpo || 0)) return false; // quem apagou fui eu
+  juntar(d); E.zero = Math.max(E.zero || 0, d.zero || 0); E.dono = E.dono || d.dono; if (ajustes) E.ajustes = d.ajustes;
+  return true;
+}
+
 export function carregar() {
   try {
-    const bruto = localStorage.getItem(CHAVE);
-    if (bruto) {
-      const j = JSON.parse(bruto);
-      if (j && j.v === VERSAO) E = { ...novo(), ...j, ajustes: { ...novo().ajustes, ...j.ajustes } };
-    }
+    const d = doAparelho(); if (d) E = d;
+    localStorage.setItem(`${CHAVE}:teste`, '1'); localStorage.removeItem(`${CHAVE}:teste`);
   } catch { disponivel = false; }
+  addEventListener('storage', ev => { if (ev.key !== CHAVE || !ev.newValue) return; try { if (juntarAparelho(true)) aoVirDeFora(); } catch { /* sem armazenamento */ } });
   return E;
 }
 
-export function salvar() {
-  try { localStorage.setItem(CHAVE, JSON.stringify(E)); } catch { disponivel = false; }
-  aoSalvar();
+function gravar() {
+  try { juntarAparelho(); const x = JSON.stringify(E); localStorage.setItem(CHAVE, x); gravado = x; if (!disponivel) { disponivel = true; aoArmazenar(); } }
+  catch { if (disponivel) { disponivel = false; aoArmazenar(); } }
 }
+let aoArmazenar = () => {};
+export function quandoArmazenar(fn) { aoArmazenar = fn; }
+export function salvar() { gravar(); aoSalvar(); }
 export const armazenamentoOk = () => disponivel;
 export const estado = () => E;
 
 // Dia local (número de dias desde 1970 no fuso da pessoa)
 export const hoje = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
 
-// Só o que vai para a nuvem (ajustes ficam no aparelho)
+// Só o que vai para a nuvem (ajustes ficam no aparelho). zero: quando a pessoa apagou o progresso da conta.
 export function progresso() {
-  const { missoes, licoes, dias, meta, revisao, revisoes, antesVisto, diagnostico, xp } = E;
-  return { v: VERSAO, missoes, licoes, dias, meta, revisao, revisoes, antesVisto, diagnostico, xp };
+  const { missoes, licoes, dias, meta, revisao, revisoes, antesVisto, diagnostico, xp, rascunho, zero } = E;
+  return { v: VERSAO, missoes, licoes, dias, meta, revisao, revisoes, antesVisto, diagnostico, xp, rascunho: rascunho || null, zero: zero || 0 };
 }
 
-// Junta o progresso da conta com o deste aparelho sem perder nada dos dois lados.
-export function juntarProgresso(nuvem) {
-  if (!nuvem || nuvem.v !== VERSAO) return;
-  for (const [id, m] of Object.entries(nuvem.missoes || {})) {
+// Junta o progresso da conta com o deste aparelho sem perder nada dos dois lados. Só um "apagar" pedido na própria conta,
+// mais novo que o outro lado, vale por cima. Grava no aparelho sem pedir outro envio.
+export function juntarProgresso(nuvem, dono) {
+  if (nuvem && nuvem.v === VERSAO) {
+    const n = arrumar(nuvem), mesma = !!dono && E.dono === dono, zn = n.zero || 0, zl = E.zero || 0;
+    if (mesma && zn > zl) { const { ajustes, limpo } = E, depois = feitasDepois(zn); E = { ...n, ajustes, limpo }; juntar({ ...novo(), missoes: depois }); }
+    else if (!(mesma && zl > zn)) juntar(n);
+    E.zero = mesma ? Math.max(zn, zl) : zn;
+  }
+  if (dono) E.dono = dono;
+  gravar();
+}
+// Outro aparelho apagou o progresso da conta. O que foi feito aqui antes disso some junto; o que foi feito depois fica.
+function feitasDepois(t) {
+  const r = {};
+  for (const [id, m] of Object.entries(E.missoes)) {
+    const etapas = Object.fromEntries(Object.entries(m.etapas).filter(([, e]) => (e?.em || 0) > t)), concluida = !!m.concluida && (m.concluidaEm || 0) > t;
+    if (concluida || Object.keys(etapas).length) r[id] = { ...m, etapas: concluida ? m.etapas : etapas, concluida, ...(concluida ? {} : { concluidaEm: undefined, nota: undefined }) };
+  }
+  return r;
+}
+const uniao = (a, b) => [...new Set([...lista(a), ...lista(b)])];
+function juntar(n) {
+  for (const [id, m] of Object.entries(n.missoes)) {
     const l = E.missoes[id];
     if (!l) { E.missoes[id] = m; continue; }
+    const tm = m.passoEm || 0, tl = l.passoEm || 0;
+    l.passo = tm === tl ? Math.max(l.passo || 0, m.passo || 0) : (tm > tl ? m.passo : l.passo) || 0; l.passoEm = Math.max(tm, tl);
     l.etapas = { ...m.etapas, ...l.etapas };
     l.transf = l.transf || m.transf || null;
-    l.concluida = l.concluida || m.concluida;
+    l.concluida = l.concluida || m.concluida || false;
     l.concluidaEm = Math.min(l.concluidaEm || Infinity, m.concluidaEm || Infinity);
     if (!isFinite(l.concluidaEm)) delete l.concluidaEm;
+    if (m.nota || l.nota) l.nota = Math.max(m.nota || 0, l.nota || 0);
     l.previsoes = { ...m.previsoes, ...l.previsoes };
-    l.erros = [...(m.erros || []), ...(l.erros || [])].slice(-10);
-    l.passo = Math.max(l.passo || 0, m.passo || 0);
+    l.erros = uniao(m.erros, l.erros).slice(-10);
     l.pulada = l.pulada || m.pulada || false;
   }
-  E.licoes = { ...nuvem.licoes, ...E.licoes };
-  E.dias = [...new Set([...(nuvem.dias || []), ...E.dias])].sort((a, b) => a - b).slice(-400);
-  if (!E.meta?.porSemana && nuvem.meta?.porSemana) E.meta = nuvem.meta;
-  for (const [id, r] of Object.entries(nuvem.revisao || {})) {
-    const l = E.revisao[id];
-    if (!l || r.t > l.t) E.revisao[id] = r;
-  }
-  E.revisoes = [...new Set([...(nuvem.revisoes || []), ...(E.revisoes || [])])].sort((a, b) => a - b).slice(-400);
-  E.antesVisto = E.antesVisto || nuvem.antesVisto;
-  E.diagnostico = E.diagnostico || nuvem.diagnostico || false;
-  E.xp = Math.max(E.xp || 0, nuvem.xp || 0);
-  salvar();
+  E.licoes = { ...n.licoes, ...E.licoes };
+  E.dias = uniao(n.dias, E.dias).sort((a, b) => a - b).slice(-400);
+  if ((n.meta.em || 0) > (E.meta?.em || 0) || (!E.meta?.em && !E.meta?.porSemana)) E.meta = n.meta;
+  if (n.rascunho && (n.rascunho.em || 0) > (E.rascunho?.em || 0)) E.rascunho = n.rascunho;
+  for (const [id, r] of Object.entries(n.revisao)) { const l = E.revisao[id]; if (!l || r.t > l.t) E.revisao[id] = r; }
+  E.revisoes = uniao(n.revisoes, E.revisoes).sort((a, b) => a - b).slice(-400);
+  E.antesVisto = E.antesVisto || n.antesVisto;
+  E.diagnostico = E.diagnostico || n.diagnostico || false;
+  E.xp = Math.max(E.xp || 0, n.xp || 0);
 }
 
-export function limparProgresso() { const aj = E.ajustes; E = novo(); E.ajustes = aj; salvar(); }
+// Esvazia o aparelho. Com dono (quem está na conta), marca também a conta, e o vazio vale por cima do que está lá.
+export function limparProgresso(dono) {
+  const aj = E.ajustes, agora = Math.max(Date.now(), (E.limpo || 0) + 1);
+  E = { ...novo(), ajustes: aj, limpo: agora };
+  if (dono) { E.zero = agora; E.dono = dono; }
+  salvar();
+}
+// O projeto final é longo: cada passo registrado fica guardado (null descarta)
+export function guardarRascunho(escolhas) { E.rascunho = { em: Date.now(), escolhas }; salvar(); }
 
 export function missao(id) {
   return E.missoes[id] || (E.missoes[id] = { etapas: {}, transf: null, concluida: false, passo: 0, previsoes: {}, erros: [] });
@@ -96,11 +150,11 @@ export function registrarErro(id, texto) {
   m.erros = [...(m.erros || []), String(texto).slice(0, 200)].slice(-10);
   salvar();
 }
-export function salvarPasso(id, passo) { missao(id).passo = passo; E.ultima = id; salvar(); }
+export function salvarPasso(id, passo) { const m = missao(id); m.passo = passo; m.passoEm = Date.now(); E.ultima = id; salvar(); }
 export function concluirMissao(id) {
   const m = missao(id);
   if (!m.concluida) { m.concluida = true; m.concluidaEm = Date.now(); }
-  m.passo = 0;
+  m.passo = 0; m.passoEm = Date.now();
   salvar();
 }
 export function marcarLicao(id) { E.licoes[id] = true; salvar(); }
@@ -124,7 +178,7 @@ export function concluirRevisao() {
   registrarAtividade();
   salvar();
 }
-export function definirMeta(n) { E.meta = { ...(E.meta || {}), porSemana: n }; salvar(); }
+export function definirMeta(n) { E.meta = { ...(E.meta || {}), porSemana: n, em: Date.now() }; salvar(); }
 // Dias com atividade na semana atual (de segunda a domingo). O dia 0 (1/1/1970) foi uma quinta-feira.
 export function inicioDaSemana(d = hoje()) { return d - ((d + 3) % 7); }
 export function diasNaSemana(d = hoje()) {

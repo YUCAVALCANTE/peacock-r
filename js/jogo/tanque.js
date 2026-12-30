@@ -4,7 +4,7 @@
 export const LARG = 900, ALT = 600;
 const PONTOS = 160, MAX_PONTOS = 1400;
 export function criarTanque() {
-  let gotas = [], passos = [];
+  let gotas = [], passos = [], marcos = [];
   // onde o contorno esticou demais, entra um ponto no meio: a curva continua lisa
   const refina = pts => { if (pts.length > MAX_PONTOS) return pts; const r = []; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; r.push(a); if ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 > 90) r.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); } return r; };
   const move = f => { for (const g of gotas) g.p = refina(g.p.map(f)); };
@@ -16,7 +16,9 @@ export function criarTanque() {
   const aplica = (nome, args) => { passos.push([nome, args]); faz[nome](args); };
   return {
     gota: (x, y, r, cor) => aplica('gota', [Math.round(x), Math.round(y), r, cor]), pente: (...a) => aplica('pente', a), volta: (...a) => aplica('volta', a.map(Math.round)),
-    limpar() { gotas = []; passos = []; }, desfazer() { const v = passos.slice(0, -1); gotas = []; passos = []; v.forEach(([n, a]) => aplica(n, a)); },
+    // marca() abre um grupo: o que vier depois, de um clique só, se desfaz junto. Limpar também se desfaz.
+    marca() { marcos.push(passos); passos = [...passos]; if (marcos.length > 60) marcos.shift(); },
+    limpar() { gotas = []; passos = []; }, desfazer() { const v = marcos.pop(); if (!v) return false; gotas = []; passos = []; v.forEach(([n, a]) => aplica(n, a)); return true; },
     get gotas() { return gotas.length; }, get passos() { return passos; },
     pintar(ctx, w, h, fundo = '#efe4cb') { const e = w / LARG; ctx.fillStyle = fundo; ctx.fillRect(0, 0, w, h); for (const g of gotas) { ctx.beginPath(); g.p.forEach(([x, y], i) => (i ? ctx.lineTo(x * e, y * e) : ctx.moveTo(x * e, y * e))); ctx.closePath(); ctx.fillStyle = g.cor; ctx.fill(); } },
   };

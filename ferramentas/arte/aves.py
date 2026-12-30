@@ -141,6 +141,20 @@ def leque(C, x, y, raio=440, sem=8):
             a = math.radians(-90 + (i / (m - 1) - .5) * (206 - f * 5) + r.normal(0, .5)); l = raio * k * (1 - .05 * abs(i / (m - 1) - .5)); d = np.array([math.cos(a), math.sin(a)]); n = np.array([-d[1], d[0]]); c = (i / (m - 1) - .5) * 30
             pena_cauda(C, bez([(x, y), np.array([x, y]) + d * l * .55 + n * c * .4, np.array([x, y]) + d * l + n * c], 60), 27 - f * 1.6, (i + f) % 9, tom=1 - .04 * (f == 0))
 
+def penas_corpo(C, contorno, esp, sem=1, de=26, ate=1e9, comp=(17, 46), larg=(3.4, 11.5)):
+    """Plumagem recortada: tiras estreitas junto à cabeça, que crescem até o peito, cada uma de um papel da mesma família.
+    A de cima cobre a base da de baixo, como telha."""
+    r = R(sem); S = np.r_[0, np.cumsum(np.linalg.norm(np.diff(esp, axis=0), axis=1))]; N = normais(esp); T = np.gradient(esp, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; cont = np.float32(contorno)[:, None]
+    dentro = lambda p: cv2.pointPolygonTest(cont, (float(p[0]), float(p[1])), True); ate = min(ate, S[-1]); s = ate; fil = []
+    while s > de:
+        f = np.clip((s - de) / 210, 0, 1); L, w = comp[0] + (comp[1] - comp[0]) * f, larg[0] + (larg[1] - larg[0]) * f; fil.append((s, L, w)); s -= L * .50
+    for j, (s, L, w) in enumerate(fil):
+        i = int(np.searchsorted(S, s).clip(0, len(S) - 1)); passo = w * 1.62
+        for u in np.arange(-170, 170, passo) + (j % 2) * passo / 2:
+            o = esp[i] + N[i] * u + T[i] * r.normal(0, L * .10); a = math.atan2(T[i][1], T[i][0]) + r.normal(0, .07); fim = o + L * np.array([math.cos(a), math.sin(a)])
+            if dentro(o) < w * .35 or dentro(fim) < w * .15: continue
+            q = bez([o, o + (fim - o) * .5 + N[i] * r.normal(0, w * .12), fim], 14); fam = r.choice(["azul", "azul", "azulf", "azulf", "verdep"] if s > ate * .72 else ["azul", "azulf"]); du, dv = r.uniform(0, 260), r.uniform(-70, 70); m = ao_longo(q)
+            C.peca(tira(q, [w * .55, w * .95, w, w * .92, w * .55]), P(fam), (lambda X, Y, m=m, du=du, dv=dv: (lambda k: (k[0] + du, k[1] + dv))(m(X, Y))), volume=.22, beira=.45, sombra=.42, dist=1.7, tom=float(r.choice([.74, .9, 1.02, 1.16])) + r.normal(0, .03))
 def peacock(humor="normal", S=2, cauda=True, W=1500, H=860):
     """O macho, de perfil, virado para a esquerda, com a cauda quase sempre fechada."""
     C = Colagem(W, H, S, 1); dx = {"explica": -8, "preocupa": 10}.get(humor, 0); dy = {"preocupa": 26, "feliz": -8}.get(humor, 0); cx, cy = 330 + dx, 168 + dy
@@ -160,6 +174,7 @@ def peacock(humor="normal", S=2, cauda=True, W=1500, H=860):
     C.peca(asa, P("asa"), girado(22, 430, 350), volume=.42, beira=.9, sombra=.5, dist=3.4)
     pes = suave([(cx + 30, cy - 4), (cx + 42, cy + 40), (cx + 50, cy + 100), (456, 350 + dy * .4), (498, 420), (484, 500), (424, 536), (380, 492), (366, 420), (cx + 4, cy + 150), (cx - 1, cy + 84), (cx - 8, cy + 22)])
     C.peca(pes, P("azul"), ao_longo(esp), volume=.55, beira=.8, sombra=.45, dist=3.4)
+    penas_corpo(C, pes, esp, 11)
     cabeca_pavao(C, cx, cy, humor)
     return C
 
@@ -169,7 +184,7 @@ def peacock_leque(humor="aberta", S=2, W=1000, H=860):
     for l in (-1, 1): perna(C, [(x + l * 34, y + 90), (x + l * 38, y + 140), (x + l * 34, y + 236)], 7.6, .95, espora=False, lado=l)
     for l in (-1, 1): C.peca(suave([(x + l * 62, y - 40), (x + l * 104, y - 6), (x + l * 104, y + 60), (x + l * 70, y + 104), (x + l * 40, y + 60)]), P("asa"), girado(90, x - 100, y - 100), volume=.4, beira=.8, sombra=.5, dist=3)
     esp = suave([(x - 4, 290), (x + 14, 340), (x + 8, 420), (x, 520), (x, 680)], False, 20)
-    C.peca(suave([(x - 22, 300), (x + 24, 296), (x + 38, 350), (x + 40, 430), (x + 76, 520), (x + 84, 600), (x + 50, 668), (x, 684), (x - 50, 668), (x - 84, 600), (x - 74, 520), (x - 30, 430), (x - 16, 350)]), P("azul"), ao_longo(esp), volume=.55, beira=.9, sombra=.5, dist=5)
+    frente = suave([(x - 22, 300), (x + 24, 296), (x + 38, 350), (x + 40, 430), (x + 76, 520), (x + 84, 600), (x + 50, 668), (x, 684), (x - 50, 668), (x - 84, 600), (x - 74, 520), (x - 30, 430), (x - 16, 350)]); C.peca(frente, P("azul"), ao_longo(esp), volume=.55, beira=.9, sombra=.5, dist=5); penas_corpo(C, frente, esp, 12)
     cabeca_pavao(C, x - 2, 290, "aberta", e=1.08); return C
 
 def pavoa(humor="normal", S=2, W=900, H=760):

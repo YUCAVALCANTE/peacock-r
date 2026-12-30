@@ -18,9 +18,9 @@ const BANCADA = () => L('na mesa', 'hands-on');
 export function telaProjeto(C, raiz) {
   const P = C.projeto, N = P.decisoes.length;
   if (totalFeitas(C) < C.ordem.length) { fechado(C, raiz); return; }
-  const F = abrirFoco(raiz, { rotuloFechar: L('Fechar o projeto', 'Close the project') });
+  const F = abrirFoco(raiz, { rotuloFechar: L('Fechar o projeto', 'Close the project'), projeto: true });
   const G = guia(limpar, rico), dizer = G.dizer; F.lado.append(G.el);
-  const escolhas = [], antes = idsGanhas(C, E.estado());
+  const guardado = E.estado().rascunho?.escolhas, escolhas = Array.isArray(guardado) && guardado.length < N ? [...guardado] : [], antes = idsGanhas(C, E.estado());
   let i = -1;
   const foco = () => { F.corpo.querySelector('h1').focus({ preventScroll: true }); scrollTo({ top: 0 }); };
   function abertura() {
@@ -28,7 +28,8 @@ export function telaProjeto(C, raiz) {
     limpar(F.corpo).append(h('p', { class: 'kicker' }, t('projeto')), h('h1', { tabindex: '-1' }, tx(P.titulo)), fala('peacock', rico(P.cenario)),
       h('section', { class: 'ideia' }, h('h2', {}, L('Como funciona', 'How it works')), ricoBlocos(P.como), h('ol', { class: 'pf-passos' }, P.decisoes.map(d => h('li', {}, tx(d.tema), d.lab ? h('small', {}, BANCADA()) : null)))));
     dizer(L('Hoje a folha é sua. Eu fico de cauda fechada até o fim.', 'Today the leaf is yours. My tail stays shut until the end.')); G.reagir('feliz');
-    limpar(F.botoes).append(h('button', { type: 'button', class: 'btn tinta', onclick: () => { i = 0; passo(); } }, L('Começar o projeto', 'Start the project'))); foco();
+    limpar(F.botoes).append(h('button', { type: 'button', class: 'btn tinta', onclick: () => { i = escolhas.length; passo(); } }, escolhas.length ? L(`Continuar do passo ${escolhas.length + 1}`, `Resume at step ${escolhas.length + 1}`) : L('Começar o projeto', 'Start the project')));
+    if (escolhas.length) F.botoes.prepend(h('button', { type: 'button', class: 'btn vazado', onclick: () => { escolhas.length = 0; E.guardarRascunho(null); i = 0; passo(); } }, L('Começar de novo', 'Start over'))); foco();
   }
   function passo() {
     F.progresso(i / N, { atual: i + 1, total: N }); F.pedirConfirmacao(true); G.reagir(null);
@@ -37,10 +38,10 @@ export function telaProjeto(C, raiz) {
     limpar(F.corpo).append(h('p', { class: 'kicker' }, `${t('projeto')} · ${tx(d.tema)}`), rico(d.enunciado, 'h1', { tabindex: '-1' }), (d.contexto || []).map(contexto), x.el, aviso);
     dizer(d.lab ? L('Aqui não tem dica. Registre quando achar que está pronto.', 'No hints here. Record it when you think it\'s ready.') : L('Pense em quem vai decidir com base nesta folha.', 'Think about who will decide based on this leaf.'));
     limpar(F.botoes).append(d.lab ? x.recomecar : null, h('button', { type: 'button', class: 'btn tinta', onclick: async e => {
-      const bt = e.currentTarget; bt.disabled = true; const r = await x.conferir(); bt.disabled = false; if (!x.el.isConnected) return;
+      const bt = e.currentTarget; if (bt.getAttribute('aria-disabled')) return; bt.setAttribute('aria-disabled', 'true'); const r = await x.conferir(); bt.removeAttribute('aria-disabled'); if (!x.el.isConnected) return;
       if (r.vazio) { aviso.hidden = false; aviso.textContent = r.vazio; anunciar(r.vazio); return; }
       escolhas[i] = d.lab ? { ok: !!r.ok } : [...F.corpo.querySelectorAll('input[type=radio]')].findIndex(y => y.checked);
-      i++; i < N ? passo() : parecer();
+      i++; E.guardarRascunho(i < N ? [...escolhas] : null); i < N ? passo() : parecer();
     } }, L('Registrar', 'Record'))); foco();
   }
   function parecer() {

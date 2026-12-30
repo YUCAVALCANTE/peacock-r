@@ -130,7 +130,7 @@ dialog { border: 5px solid #0000; border-image: url(../img/cx-forte.webp) 40 fil
 
 /* ---------- o ateliê vai de uma borda à outra da janela; o Peacock fica de pé na bancada ---------- */
 .inicio { overflow-x: clip; } .entrada { min-height: 752px; padding-bottom: 210px; } .atelie { left: 50%; right: auto; top: auto; bottom: 0; translate: -50% 0; width: max(1920px, 100vw); height: auto; } .na-bancada { right: auto; left: calc(50% + max(147px, 7.66vw)); bottom: max(138px, 7.19vw); width: max(480px, 25vw); } .entrada-bichos { position: static; }
-@media (min-width: 721px) and (max-width: 1100px) { .entrada { grid-template-columns: 1fr; padding-bottom: 0; min-height: 0; } .entrada-bichos { position: relative; height: 545px; margin-inline: -2rem; } .atelie { width: 1500px; left: calc(50% - 840px); translate: none; } .na-bancada { width: 375px; left: calc(50% + 25px); bottom: 108px; } }
+@media (min-width: 721px) and (max-width: 1000px) { .entrada { grid-template-columns: 1fr; padding-bottom: 0; min-height: 0; } .entrada-bichos { position: relative; height: 545px; margin-inline: -2rem; } .atelie { width: 1500px; left: calc(50% - 840px); translate: none; } .na-bancada { width: 375px; left: calc(50% + 25px); bottom: 108px; } }
 @media (max-width: 720px) { .entrada { padding-bottom: 0; min-height: 0; } .entrada-bichos { height: 440px; margin-inline: -1rem; } .entrada-bichos { position: relative; } .atelie { width: 1100px; left: -534px; translate: none; bottom: 0; } .na-bancada { width: 275px; left: 100px; bottom: 79px; } }
 .peacock-vivo.explica .gv-explica { opacity: 1; } .peacock-vivo.explica .gv-normal { opacity: 0; } .peacock-vivo.explica .gv-pisca { animation: none; }
 /* o papel de capa de cada parte */
@@ -171,3 +171,21 @@ select { appearance: none; -webkit-appearance: none; min-height: 40px; max-width
 .pf-passos { columns: auto; display: grid; grid: repeat(5, auto) / auto-flow 1fr; gap: .3rem 2rem; } .pf-passos li { margin: 0; }
 .bc-tab { width: 100%; } .cert-falta img { filter: grayscale(1) opacity(.45); }
 @media (max-width: 720px) { .pf-passos { display: block; } .pf-passos li { margin: .3rem 0; } .ps .tab-rolagem { position: relative; z-index: 1; margin-left: -1.55rem; } .ps .tab-r caption { padding-left: 1.55rem; } .ps .tab-r th, .ps .tab-r td { padding-inline: .2rem; font-size: .8rem; letter-spacing: -.015em; } .ps .tab-r thead small { font-size: .75rem; } }
+
+/* depois do QA e do crítico novo */
+@media (max-width: 1240px) and (min-width: 721px) { .cena-topo { float: none; margin: 0 auto .9rem; width: min(100%, 360px); } }
+.tr-aqui { top: 0; left: 50%; translate: -50% -42%; }
+.regra-mundo h2 { min-width: 0; } .regra-mundo h2 .cena-mini { flex: none; } @media (max-width: 720px) { .regra-mundo h2 { font-size: 1.22rem; gap: .5rem; } .cena-mini { width: 74px; } }
+@media (max-width: 370px) { .certificado h2 { font-size: 1.5rem; } .regra-mundo h2 { font-size: 1.08rem; } .cena-mini { width: 56px; } .trecho-mapa a, .tr-in { grid-template-columns: 38% 1fr; gap: .5rem; } .tr-nome b { font-size: 1.05rem; } .tr-tema { font-size: .92rem; } }
+#sem-armazem, .aviso-rota { margin: 0; padding: .6rem 1rem; background: var(--forte); color: var(--clara); font-weight: 700; text-align: center; } .aviso-rota { position: relative; z-index: 3; }
+#sem-armazem a, .aviso-rota a { color: inherit; } .of-troca { border-left: 4px solid var(--forte); padding: .3rem .7rem; } .conta .aviso-apagar { font-weight: 700; }
+[aria-disabled=true] { opacity: .7; }
+/* o Peacock pisa numa tira de papel, com a sombra dos pés */
+.guia { gap: 1.1rem; } @media (min-width: 1021px) { .guia::after { content: ''; width: 236px; height: 24px; margin-top: calc(-1.1rem - 9px); background: url(../img/tira.webp) 0 0 / 100% 100% no-repeat; } .foco-lado .peacock-vivo { z-index: 1; } } .foco-lado .peacock-vivo::after { content: ''; position: absolute; left: 24%; width: 26%; bottom: 0; height: 6px; background: radial-gradient(closest-side, #12203c88, #12203c00); }
+.balao::after { bottom: -21px; width: 18px; height: 18px; border-color: #c9b483; border-width: 0 1.5px 1.5px 0; background: #fdf8ea; } @media (max-width: 1020px) { .balao::after { left: -21px; bottom: 50%; margin-bottom: -9px; border-width: 0 0 1.5px 1.5px; } }
+@media print { @page { margin: 10mm; } .certificado { break-inside: avoid; } } @media print and (orientation: landscape) { .certificado { zoom: .72; } }
+@media (min-width: 1001px) { .entrada { min-height: 850px; padding-bottom: 300px; } }
+@media (max-width: 720px) { .grafico svg { max-width: 460px; } }
+@media (max-width: 720px) { .entrada .slogan { font-size: 1.5rem; } }
+.carregando li a { display: inline-block; padding-block: 4px; }
+@media (max-width: 720px) { .tr-aqui { left: 21%; top: auto; bottom: 8%; translate: -50% 0; } }

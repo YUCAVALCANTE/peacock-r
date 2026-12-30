@@ -45,7 +45,7 @@ python3 ferramentas/conferir_respostas.py
 python3 ferramentas/conferir_codigo.py --real   # precisa de R com tidyverse, broom e testthat
 mkdir -p code-fauna/js && echo "// vazio" > code-fauna/js/medicao.js
 npm install --no-save playwright axe-core && python3 -m http.server 8765 &
-node testes/esquema.mjs && node testes/webr.mjs && node testes/jogo.mjs && node testes/conta.mjs && node testes/nuvem.mjs && node testes/acessibilidade.mjs
+node testes/esquema.mjs && node testes/webr.mjs && node testes/jogo.mjs && node testes/conta.mjs && node testes/nuvem.mjs && node testes/aparelhos.mjs && node testes/acessibilidade.mjs
 ```
 
 ## Licenças

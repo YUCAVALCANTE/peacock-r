@@ -9,3 +9,4 @@ Rmd an be empty expect found full gives hline must natal number object olinda ou
 penguins_raw Flipper Length mm Body Mass g studyName Individual ID Sex Species RData README Za setequal stopifnot
 gram ií metro millimet
 confidence excel execute fit git interval mass never output paired palmerpenguins prediction read sheet usethis windows xlsx
+ignore case ignore.case

@@ -123,7 +123,7 @@ saida["index.html"] = cabeca("", "", "Curso de R grátis: análise de dados · P
   </div>
 </main>
 <noscript><p class="carregando">O jogo precisa de JavaScript. As <a href="aulas/">aulas para ler</a> funcionam sem ele.</p></noscript>
-<script type="module" src="js/jogo/app.js"></script>
+<script src="js/abrir.js"></script>
 </body>
 </html>
 '''

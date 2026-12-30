@@ -3,7 +3,7 @@
 import { L } from './i18n.js';
 import { h, limpar } from './ui.js';
 
-export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
+export function abrirFoco(raiz, { fechar = '#/', rotuloFechar, projeto } = {}) {
   document.body.classList.add('em-foco');
   // um só indicador de progresso: a régua de passos com o rótulo "PASSO n/N" (ou a fita contínua, quando não há passos)
   const barra = h('i');
@@ -16,10 +16,10 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
   const piso = h('div', { class: 'piso-dentro' }, botoes);
   // sair no meio da missão pede confirmação num diálogo próprio (nada de window.confirm); o progresso fica salvo
   const sair = h('button', { type: 'button', class: 'btn vazado' }, '');
-  const ficar = h('button', { type: 'button', class: 'btn tinta' }, L('Continuar na missão', 'Keep going'));
+  const ficar = h('button', { type: 'button', class: 'btn tinta' }, projeto ? L('Continuar no projeto', 'Keep going') : L('Continuar na missão', 'Keep going'));
   const dialogo = h('dialog', { class: 'sair-dialogo', 'aria-labelledby': 'sair-t' },
-    h('h2', { id: 'sair-t' }, L('Sair da missão?', 'Leave the mission?')),
-    h('p', {}, L('O que você já fez fica salvo. Quando voltar, a missão continua do mesmo passo.', 'What you have done is saved. When you come back, the mission resumes at the same step.')),
+    h('h2', { id: 'sair-t' }, projeto ? L('Sair do projeto?', 'Leave the project?') : L('Sair da missão?', 'Leave the mission?')),
+    h('p', {}, projeto ? L('Os passos que você já registrou ficam salvos. Quando voltar, o projeto continua do mesmo passo.', 'The steps you have recorded are saved. When you come back, the project resumes at the same step.') : L('O que você já fez fica salvo. Quando voltar, a missão continua do mesmo passo.', 'What you have done is saved. When you come back, the mission resumes at the same step.')),
     h('div', { class: 'sair-botoes' }, sair, ficar));
   let destino = fechar;
   ficar.addEventListener('click', () => dialogo.close());

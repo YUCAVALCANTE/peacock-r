@@ -118,7 +118,7 @@ const DIA = Date.UTC(2026, 11, 30, 12);
   ok(!pedidos.some(x => x.startsWith('POST /rest/v1/progresso')), 'sem conseguir ler, não grava por cima de nada');
   ok((await guardado(p)).missoes.m01a?.concluida === true, 'sem a tabela, o progresso continua no aparelho');
   await p.locator('.conta-btn').first().click();
-  ok(/continua salvo neste aparelho/.test(await p.locator('dialog.conta').textContent()), 'a janela da conta avisa que está salvo só no aparelho');
+  ok(await p.locator('dialog.conta', { hasText: 'continua salvo neste aparelho' }).waitFor().then(() => true, () => false), 'a janela da conta avisa que está salvo só no aparelho');
   await p.keyboard.press('Escape');
   await p.goto(`${BASE}#/missao/m01b`);
   ok(await p.locator('.foco-corpo').first().waitFor({ timeout: 8000 }).then(() => true, () => false), 'sem a tabela, a missão abre');

@@ -14,13 +14,13 @@ import { telaPavao, telaFontes } from './paginas.js';
 import { telaOficina } from './oficina.js';
 import { calcularConquistas, selo } from './conquistas.js';
 import { fecharFoco } from './foco.js';
-import { situacao, mundoLiberado, feitasNoMundo, proximaMissao, totalFeitas, dominio } from './progresso.js';
+import { situacao, mundoLiberado, feitasNoMundo, proximaMissao, totalFeitas, dominio, liberada } from './progresso.js';
 import { iniciarMetricas } from './metricas.js';
-import { iniciarConta, botaoConta } from './conta.js';
+import { iniciarConta, botaoConta, usuario } from './conta.js';
 
 const raiz = document.getElementById('app');
 const topo = document.getElementById('topo');
-let C = null;
+let C = null, aviso = null;
 
 // ---------- ajustes visuais ----------
 function aplicarAjustes() {
@@ -44,8 +44,8 @@ function abrirAjustes() {
   let confirmar = false;
   const apagar = h('button', { type: 'button', class: 'btn vazado perigo', onclick: () => {
     if (!confirmar) { confirmar = true; apagar.textContent = t('apagarQ'); return; }
-    E.limparProgresso(); anunciar(t('apagado')); fechar(); rota();
-  } }, t('apagar'));
+    E.limparProgresso(usuario()?.id); anunciar(t('apagado')); fechar(); rota();
+  } }, usuario() ? L('Apagar meu progresso neste aparelho e na conta', 'Delete my progress on this device and in the account') : t('apagar'));
   const dlg = h('dialog', { class: 'ajustes', 'aria-labelledby': 'aj-t' },
     h('div', { class: 'aj-cab' }, h('h2', { id: 'aj-t' }, t('ajustes')), h('button', { type: 'button', class: 'botao-icone', 'aria-label': t('fechar'), onclick: fechar }, '✕')),
     h('div', { class: 'aj-linha' }, h('span', { id: 'aj-idioma' }, t('idioma')),
@@ -88,7 +88,7 @@ function telaInicio() {
       h('p', { class: 'acoes' }, h('a', { class: 'btn tinta grande', href: destino[0] }, destino[1])),
       novo ? h('p', { class: 'small' }, t('primeiraVez'), ' ', h('a', { href: '#/diagnostico' }, t('jaSei')), '. ', t('entrada'), ' ', h('a', { href: '/coral-py/' }, 'Coral.py'), '.') : null),
     h('div', { class: 'entrada-bichos' }, h('img', { class: 'atelie', src: 'img/atelie.webp', alt: '', width: 1920, height: 730, fetchpriority: 'high' }), vivo.el));
-  limpar(raiz).append(h('div', { class: 'inicio' }, entrada, livro(), totalFeitas(C) ? placar() : null, prateleira(), rodape()));
+  limpar(raiz).append(h('div', { class: 'inicio' }, aviso ? h('p', { class: 'aviso-rota', role: 'status' }, aviso) : null, entrada, livro(), totalFeitas(C) ? placar() : null, prateleira(), rodape()));
 }
 
 function livro() {
@@ -160,16 +160,21 @@ function rota() {
   if (!C) return;
   document.querySelectorAll('dialog[open]').forEach(d => { if (!d.classList.contains('ajustes')) return; });
   const [, tela, arg] = (location.hash || '#/').replace(/^#/, '').split('/');
+  aviso = rota.aviso; rota.aviso = null;
   fecharFoco();
   montarTopo();
   document.title = t('titulo');
   // cada parte do livro tem o seu papel de capa; as outras telas usam uma das quatro
   const mun = tela === 'mundo' ? C.mundos[+arg - 1] : tela === 'missao' ? C.mundos.find(m => m.missoes.includes(arg)) : null;
   document.body.dataset.parte = mun?.ato || { oficina: 3, pavao: 2, diario: 2, projeto: 4, fontes: 4, revisao: 3 }[tela] || 1;
-  if (tela === 'missao') telaMissao(C, raiz, arg);
+  if (tela === 'missao') {
+    const falta = C.missoes[arg] && !liberada(C, arg) ? proximaMissao(C) : null;
+    if (falta) rota.aviso = L(`“${tx(C.missoes[arg].titulo)}” abre quando as missões anteriores estiverem feitas. A sua próxima é “${tx(C.missoes[falta].titulo)}”.`, `“${tx(C.missoes[arg].titulo)}” opens once the earlier missions are done. Your next one is “${tx(C.missoes[falta].titulo)}”.`);
+    telaMissao(C, raiz, arg);
+  }
   else if (tela === 'mundo') telaMundo(+arg);
   else if (tela === 'revisao') telaRevisao(C, raiz);
-  else if (tela === 'diagnostico') telaDiagnostico(C, raiz, arg ? +arg : null);
+  else if (tela === 'diagnostico') telaDiagnostico(C, raiz, C.atos[+arg - 1] ? +arg : null);
   else if (tela === 'projeto') telaProjeto(C, raiz);
   else if (tela === 'diario') telaDiario();
   else if (tela === 'conquistas') telaConquistas();
@@ -180,6 +185,12 @@ function rota() {
   else { telaInicio(); if (rota.vezes++) raiz.querySelector('h1')?.focus(); else scrollTo(0, 0); }
 }
 rota.vezes = 0;
+
+// navegador sem armazenamento (ou cheio): a pessoa precisa ver que nada fica guardado
+function avisoArmazem() {
+  document.getElementById('sem-armazem')?.remove();
+  if (!E.armazenamentoOk()) raiz.before(h('p', { id: 'sem-armazem', role: 'alert' }, t('semArmazenamento')));
+}
 
 // baixa as missões; se a internet falhar, avisa e deixa tentar de novo sem perder nada
 async function baixar() {
@@ -208,7 +219,9 @@ async function iniciar() {
   addEventListener('hashchange', rota);
   iniciarMetricas();
   rota();
-  if (!E.armazenamentoOk()) anunciar(t('semArmazenamento'));
-  iniciarConta(() => { if (!document.body.classList.contains('em-foco')) rota(); else montarTopo(); });
+  avisoArmazem(); E.quandoArmazenar(avisoArmazem);
+  const refazer = () => { if (!document.body.classList.contains('em-foco')) rota(); else montarTopo(); };
+  E.quandoVierDeFora(() => { aplicarAjustes(); refazer(); }); // outra aba gravou
+  iniciarConta(refazer);
 }
 iniciar();

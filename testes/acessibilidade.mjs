@@ -59,7 +59,7 @@ for (const [rot, disp] of telas) {
     await p.addInitScript(([s, l, k]) => { if (!localStorage.getItem(k)) { localStorage.setItem(k, s); localStorage.setItem('code-fauna-idioma', l); } }, [JSON.stringify(SEMENTE), lang, CHAVE]);
     const n = t => `${rot} ${lang} · ${t}`;
     let vez = 0;
-    const ir = async hash => { const m = hash.match(/missao\/(\w+)/); if (m) await p.evaluate(([id, k]) => { const e = JSON.parse(localStorage.getItem(k)); if (e?.missoes?.[id]) { e.missoes[id].passo = 0; localStorage.setItem(k, JSON.stringify(e)); } }, [m[1], CHAVE]).catch(() => {}); await p.goto(`${BASE}?a=${++vez}${hash}`); await p.locator('main h1, .foco-corpo h1').first().waitFor(); };
+    const ir = async hash => { const m = hash.match(/missao\/(\w+)/); if (m) await p.evaluate(([id, k]) => { const e = JSON.parse(localStorage.getItem(k)); if (e?.missoes?.[id]) { e.missoes[id].passo = 0; localStorage.setItem(k, JSON.stringify(e)); } }, [m[1], CHAVE]).catch(() => {}); await p.goto(`${BASE}?a=${++vez}${hash}`); await p.waitForFunction(() => !document.querySelector(".carregando")); await p.locator('main h1, .foco-corpo h1').first().waitFor(); };
     await ir('#/'); await auditar(p, n('início'));
     await p.locator('.topo-acoes .botao-icone:not(.conta-btn)').first().click(); await p.locator('dialog.ajustes').waitFor(); await auditar(p, n('ajustes')); await p.keyboard.press('Escape');
     await ir('#/mundo/7'); await auditar(p, n('mundo aberto'));
@@ -91,7 +91,7 @@ for (const [rot, disp] of telas) {
         await auditar(p, n(`pergunta (${nome})`));
         // "Verificar" antes de responder: diz o que ainda falta
         await botao(p, 'Verificar').click(); await auditar(p, n(`aviso (${nome})`));
-        if (a.tipo === 'codigo') await p.locator('.foco-corpo .cd-painel > *').first().waitFor({ timeout: 60000 }); // o código inicial roda de verdade: espera o R terminar
+        if (a.tipo === 'codigo') { await p.locator('.foco-corpo .ed-area').fill('x <- 1\nx'); await p.locator('.foco-corpo .cd-rodar').click(); await p.locator('.foco-corpo .cd-painel > *').first().waitFor({ timeout: 60000 }); }
         await botao(p, 'Dica').click();
         await responder(p, mi.etapas[a.k]);
         await botao(p, 'Verificar').click();

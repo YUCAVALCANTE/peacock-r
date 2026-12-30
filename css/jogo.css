@@ -188,4 +188,4 @@ select { appearance: none; -webkit-appearance: none; min-height: 40px; max-width
 @media (max-width: 720px) { .grafico svg { max-width: 460px; } }
 @media (max-width: 720px) { .entrada .slogan { font-size: 1.5rem; } }
 .carregando li a { display: inline-block; padding-block: 4px; }
-@media (max-width: 720px) { .tr-aqui { left: 21%; top: auto; bottom: 8%; translate: -50% 0; } }
+@media (max-width: 720px) { .tr-aqui { left: 21%; top: auto; bottom: 0; translate: -50% 30%; font-size: .8rem; padding: .42rem .7rem .46rem; } }

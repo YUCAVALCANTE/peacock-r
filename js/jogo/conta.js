@@ -146,7 +146,7 @@ async function entrar(p) {
 // com ficar = true a pessoa sai assim mesmo, e o progresso continua no aparelho.
 async function sair(ficar = false) {
   clearTimeout(envioT);
-  const subiu = !ficar && await enviar();
+  const subiu = !ficar && await Promise.race([enviar(), new Promise(ok => { setTimeout(ok, 6000, false); })]); // sem resposta em 6 s, oferece ficar
   if (!subiu && !ficar) return false;
   U = null; carregadoPara = null; situacao = 'fora';
   if (subiu) E.limparProgresso();

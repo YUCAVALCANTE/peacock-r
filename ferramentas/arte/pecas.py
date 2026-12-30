@@ -174,8 +174,8 @@ def icones(_):
     C = Colagem(256, 256, 2, 3); C.peca(ret(0, 0, 256, 256), tanque(12)[0], girado(0, 0, 0, .9), volume=0, beira=0, sombra=0); C.peca(elipse(128, 128, 104), "marfim", volume=0, beira=0, sombra=.4, dist=4); d = C.solta(); g = aves.peacock("normal", 2, cauda=False).solta().crop((476, 116, 896, 536)).resize((512, 512), Image.LANCZOS); yy, xx = np.mgrid[0:512, 0:512]; al = np.clip((206 - np.hypot(xx - 256, yy - 256)), 0, 1); g.putalpha(Image.fromarray((np.asarray(g)[..., 3] * al).astype(np.uint8))); d.alpha_composite(g)
     for n, t in (("icone-512", 512), ("icone-192", 192), ("apple-touch-icon", 180), ("favicon-32", 32)): grava(d, f"{n}.png", tam=(t, t))
 def og(_):
-    a = lambda n: Image.open(f"{OUT}/{n}.webp").convert("RGBA"); im = a("fundo").resize((1200, 750)).crop((0, 60, 1200, 690)); at = a("atelie"); at = at.crop((590, 0, 1920, 700)).resize((1257, 661)); im.alpha_composite(at.crop((0, 0, 1040, 605)), (160, 25))
-    p = a("leque"); p.thumbnail((640, 640)); im.alpha_composite(p, (1200 - p.width - 14, 630 - p.height - 12)); l = a("logo"); l.thumbnail((500, 200)); im.alpha_composite(l, (52, 96))
+    a = lambda n: Image.open(f"{OUT}/{n}.webp").convert("RGBA"); im = a("fundo").resize((1200, 750)).crop((0, 60, 1200, 690)); at = a("atelie"); at = at.crop((590, 0, 1920, 700)).resize((1257, 661)); im.alpha_composite(at.crop((0, 0, 955, 605)), (245, 25))
+    p = a("leque"); p.thumbnail((640, 640)); im.alpha_composite(p, (1200 - p.width - 14, 630 - p.height - 44)); l = a("logo"); l.thumbnail((500, 200)); im.alpha_composite(l, (52, 96))
     f = ImageFont.truetype(f"{FT}/alegreya-sans-latin-700-normal.ttf", 42); d = ImageDraw.Draw(im); [d.text((60, 250 + i * 50), t, font=f, fill="#12203c") for i, t in enumerate(("Aprenda R e conte", "histórias com dados"))]; grava(im.convert("RGB"), "og.jpg")
 def tirinha(_):
     """A prateleira de papel onde o Peacock pisa nas telas de missão."""

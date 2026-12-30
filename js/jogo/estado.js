@@ -68,19 +68,35 @@ export function progresso() {
 // Junta o progresso da conta com o deste aparelho sem perder nada dos dois lados. Só um "apagar" pedido na própria conta,
 // mais novo que o outro lado, vale por cima. Grava no aparelho sem pedir outro envio.
 export function juntarProgresso(nuvem, dono) {
+  if (dono && E.dono && E.dono !== dono) trocarDeDono();
   if (nuvem && nuvem.v === VERSAO) {
     const n = arrumar(nuvem), mesma = !!dono && E.dono === dono, zn = n.zero || 0, zl = E.zero || 0;
     if (mesma && zn > zl) { const { ajustes, limpo } = E, depois = feitasDepois(zn); E = { ...n, ajustes, limpo }; juntar({ ...novo(), missoes: depois }); }
-    else if (!(mesma && zl > zn)) juntar(n);
+    else if (mesma && zl > zn) juntar({ ...novo(), missoes: feitasDepois(zl, n) }); // apagado aqui: da conta, só vale o que veio depois
+    else juntar(n);
     E.zero = mesma ? Math.max(zn, zl) : zn;
   }
-  if (dono) E.dono = dono;
+  if (dono) { E.dono = dono; retomarGuardado(dono); }
   gravar();
 }
+// Aparelho dividido: quem saiu sem conseguir subir deixou o progresso aqui. Se entra outra pessoa, ele não se mistura com o dela:
+// fica guardado à parte e volta quando o dono entrar de novo.
+const lugarDe = dono => `${CHAVE}:guardado:${dono}`;
+function trocarDeDono() {
+  if (Object.keys(E.missoes).length) { try { localStorage.setItem(lugarDe(E.dono), JSON.stringify(progresso())); } catch { /* sem espaço */ } }
+  E = { ...novo(), ajustes: { ...E.ajustes, nome: '' }, limpo: Math.max(Date.now(), (E.limpo || 0) + 1) };
+}
+function retomarGuardado(dono) {
+  try {
+    const g = JSON.parse(localStorage.getItem(lugarDe(dono)) || 'null'); if (!g) return;
+    const n = arrumar(g), z = E.zero || 0;
+    juntar(z > (n.zero || 0) ? { ...novo(), missoes: feitasDepois(z, n) } : n); localStorage.removeItem(lugarDe(dono));
+  } catch { /* estragado ou sem armazenamento */ }
+}
 // Outro aparelho apagou o progresso da conta. O que foi feito aqui antes disso some junto; o que foi feito depois fica.
-function feitasDepois(t) {
+function feitasDepois(t, de = E) {
   const r = {};
-  for (const [id, m] of Object.entries(E.missoes)) {
+  for (const [id, m] of Object.entries(de.missoes)) {
     const etapas = Object.fromEntries(Object.entries(m.etapas).filter(([, e]) => (e?.em || 0) > t)), concluida = !!m.concluida && (m.concluidaEm || 0) > t;
     if (concluida || Object.keys(etapas).length) r[id] = { ...m, etapas: concluida ? m.etapas : etapas, concluida, ...(concluida ? {} : { concluidaEm: undefined, nota: undefined }) };
   }

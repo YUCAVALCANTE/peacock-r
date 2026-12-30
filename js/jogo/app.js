@@ -49,7 +49,7 @@ function abrirAjustes() {
   const dlg = h('dialog', { class: 'ajustes', 'aria-labelledby': 'aj-t' },
     h('div', { class: 'aj-cab' }, h('h2', { id: 'aj-t' }, t('ajustes')), h('button', { type: 'button', class: 'botao-icone', 'aria-label': t('fechar'), onclick: fechar }, '✕')),
     h('div', { class: 'aj-linha' }, h('span', { id: 'aj-idioma' }, t('idioma')),
-      h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'aj-idioma' }, ['pt', 'en'].map(l => h('button', { type: 'button', 'aria-pressed': String(getLang() === l), onclick: () => { trocarIdioma(l); fechar(); } }, l === 'pt' ? 'Português' : 'English')))),
+      h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'aj-idioma' }, ['pt', 'en'].map(l => h('button', { type: 'button', 'aria-pressed': String(getLang() === l), onclick: () => { fechar(); trocarIdioma(l); } }, l === 'pt' ? 'Português' : 'English')))),
     alternar('textoMaior', t('textoMaior')), alternar('contraste', t('contraste')), alternar('animacoes', t('animacoes')), alternar('sons', t('sons')),
     alternar('metricas', t('metricas'), t('metricasTx')), h('hr'), apagar);
   dlg.addEventListener('cancel', e => { e.preventDefault(); fechar(); });
@@ -220,7 +220,15 @@ async function iniciar() {
   iniciarMetricas();
   rota();
   avisoArmazem(); E.quandoArmazenar(avisoArmazem);
-  const refazer = () => { if (!document.body.classList.contains('em-foco')) rota(); else montarTopo(); };
+  // Conta ou outra aba mudou alguma coisa: o topo sempre se atualiza. A tela só é refeita se mostra progresso, se ele mudou mesmo e
+  // se não há nada sendo preenchido nela (oficina, certificado, missão). A rolagem e o foco continuam onde estavam.
+  const refazer = () => {
+    const chave = JSON.stringify(E.progresso()), mudou = chave !== refazer.chave, foco = document.activeElement, noTopo = [...topo.querySelectorAll('a, button')].indexOf(foco); refazer.chave = chave;
+    if (!mudou || document.body.classList.contains('em-foco') || raiz.querySelector('input, textarea, select, .of-mesa')) montarTopo();
+    else { const y = scrollY, destino = raiz.contains(foco) && foco.getAttribute('href'); rota.aviso = aviso; rota(); [...raiz.querySelectorAll('a')].find(a => destino && a.getAttribute('href') === destino)?.focus({ preventScroll: true }); scrollTo(0, y); }
+    if (noTopo >= 0) topo.querySelectorAll('a, button')[noTopo]?.focus({ preventScroll: true });
+  };
+  refazer.chave = JSON.stringify(E.progresso());
   E.quandoVierDeFora(() => { aplicarAjustes(); refazer(); }); // outra aba gravou
   iniciarConta(refazer);
 }

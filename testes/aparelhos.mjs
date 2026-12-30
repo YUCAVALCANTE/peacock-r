@@ -65,6 +65,27 @@ const testes = {
     await perigo.click(); await perigo.click(); ok(await espera(() => feitas(nuvem.dados) === ''), 'apagar: a conta fica vazia');
     await concluir(outro, 'm01b'); await outro.waitForTimeout(1800); ok(feitas(nuvem.dados) === 'm01b', `apagar: outro aparelho aberto não traz de volta o que foi apagado (${feitas(nuvem.dados)})`);
   },
+  async apagarSemInternet() {
+    const nuvem = {}, ligar = { get dados() { return nuvem.dados; }, set dados(d) { nuvem.dados = d; } };
+    const a = await abrir(await aparelho(ligar), true); await concluir(a, 'm01a'); await espera(() => feitas(nuvem.dados) === 'm01a');
+    ligar.semInternet = true; await a.evaluate(async ([u, d]) => (await import(u)).limparProgresso(d), [ESTADO, user.id]); await a.waitForTimeout(1200);
+    const b2 = await abrir(await aparelho(nuvem), true); await concluir(b2, 'm01b'); await espera(() => /m01b/.test(feitas(nuvem.dados))); await b2.context().close();
+    ligar.semInternet = false; await a.reload(); await a.locator('.conta-btn.dentro').first().waitFor(); await concluir(a, 'm01c');
+    ok(await espera(() => feitas(nuvem.dados) === 'm01b m01c'), `apagar sem internet: some só o que era de antes (${feitas(nuvem.dados)})`);
+  },
+  async outraPessoa() { // aparelho dividido: o progresso de quem saiu não entra na conta de quem chegou
+    const p = await abrir(await aparelho());
+    const r = await p.evaluate(async u => { const E = await import(u), f = () => Object.keys(E.progresso().missoes).filter(k => E.progresso().missoes[k].concluida).sort().join(' '), conta = id => ({ v: 1, missoes: { [id]: { concluida: true } } });
+      E.juntarProgresso(conta('m01a'), 'pessoa-1'); E.concluirMissao('m01b'); const um = f(); E.juntarProgresso(conta('m01c'), 'pessoa-2'); const dois = f(); E.limparProgresso(); E.juntarProgresso(conta('m01a'), 'pessoa-1'); return [um, dois, f()]; }, ESTADO);
+    ok(r[0] === 'm01a m01b' && r[1] === 'm01c' && r[2] === 'm01a m01b', `outra pessoa no mesmo aparelho: nada se mistura e nada se perde (${r.join(' | ')})`);
+  },
+  async semRedesenhar() { // a conta responde enquanto a pessoa trabalha: a tela não pode ser refeita por baixo dela
+    const ctx = await aparelho(), p = await abrir(ctx), outra = await abrir(ctx);
+    await p.goto(`${BASE}#/oficina`); await p.locator('.ed-area').first().fill('meu <- 1'); await p.locator('.ed-area').first().focus(); await concluir(outra, 'm01a'); await p.waitForTimeout(500);
+    ok(await p.evaluate(() => document.activeElement.classList.contains('ed-area')), 'oficina: o cursor continua no editor quando outra aba grava');
+    await p.goto(`${BASE}#/`); await p.waitForTimeout(300); await p.evaluate(() => scrollTo(0, 1200)); await concluir(outra, 'm01b'); await p.waitForTimeout(500);
+    ok(Math.abs(await p.evaluate(() => scrollY) - 1200) < 60, 'início: a rolagem continua no lugar quando outra aba grava');
+  },
   async estragado() {
     const ctx = await aparelho(); await ctx.addInitScript(k => { if (sessionStorage.x) return; sessionStorage.x = 1; localStorage.setItem(k, '{"v":1,"missoes":{"m01a":null,"m01b":{"concluida":true,"etapas":7}},"dias":"x","ajustes":null,"xp":"muito"}'); }, CHAVE);
     const p = await abrir(ctx); await concluir(p, 'm01c'); ok(await local(p) === 'm01b m01c', `progresso estragado: abre e guarda o que dá para aproveitar (${await local(p)})`);

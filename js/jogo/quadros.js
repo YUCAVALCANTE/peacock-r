@@ -95,7 +95,7 @@ export function passos(ex) {
 // ---------- R ao vivo ----------
 const AJUDA = [
   [/object '(.+?)' not found/, m => L(`O R não conhece \`${m[1]}\`. Pode ser erro de digitação, um texto sem aspas ou uma linha que ainda não rodou.`, `R doesn't know \`${m[1]}\`. It may be a typo, text without quotes, or a line that hasn't run yet.`)],
-  [/could not find function "(.+?)"/, m => L(`A função \`${m[1]}\` não foi carregada. Confira o nome e o \`library()\` do pacote dela.`, `The function \`${m[1]}\` isn't loaded. Check its name and its package's \`library()\`.`)],
+  [/could not find function "(.+?)"/, m => L(`A função \`${m[1]}\` não foi carregada. Confira o nome e o \`library()\` do pacote dela. Se estiver tudo certo, ela não vem no jogo: teste no RStudio.`, `The function \`${m[1]}\` isn't loaded. Check its name and its package's \`library()\`. If both are right, it isn't in the game: try it in RStudio.`)],
   [/unexpected end of input|INCOMPLETE/, () => L('O código terminou no meio. Falta fechar um parêntese, uma aspa, ou há um `|>` ou `+` sobrando no fim.', 'The code ends midway. A bracket or quote is missing, or there\'s a leftover `|>` or `+` at the end.')],
   [/unexpected/, () => L('O R não conseguiu ler esta linha. Procure vírgula, parêntese ou aspas fora do lugar.', 'R couldn\'t read this line. Look for a comma, bracket or quote out of place.')],
   [/doesn't exist|is not found/, () => L('Esta coluna não existe na tabela que chegou aqui. Confira o nome na tabela de entrada.', 'This column isn\'t in the table that got here. Check the name in the input table.')],

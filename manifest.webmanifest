@@ -1,0 +1,29 @@
+{
+  "name": "Peacock.r · Code Fauna",
+  "short_name": "Peacock.r",
+  "description": "Linguagem R e análise de dados do zero, num jogo gratuito.",
+  "lang": "pt-BR",
+  "start_url": "/peacock-r/",
+  "scope": "/peacock-r/",
+  "display": "standalone",
+  "background_color": "#f7efdc",
+  "theme_color": "#1b2140",
+  "icons": [
+    {
+      "src": "img/icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "img/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "img/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+{
+ "slug": "peacock-r",
+ "nome": "Peacock.r",
+ "slogan": {
+  "pt": "Carregue. Arrume. Conte.",
+  "en": "Load it. Tidy it. Tell it."
+ },
+ "mundos": [
+  {
+   "n": 1,
+   "nome": "Drop",
+   "nome_pt": "Gota",
+   "ato": 1,
+   "missao": {
+    "pt": "Somar as vendas da semana sem escrever um laço.",
+    "en": "Add up the week's sales without writing a loop."
+   },
+   "sabe": {
+    "pt": "Criar vetores, prever contas com o vetor inteiro e ler a ajuda de uma função.",
+    "en": "Create vectors, predict whole-vector sums and read a function's help page."
+   }
+  },
+  {
+   "n": 2,
+   "nome": "Ink",
+   "nome_pt": "Pigmento",
+   "ato": 1,
+   "missao": {
+    "pt": "Descobrir por que a média de folhas saiu absurda.",
+    "en": "Find out why the average number of sheets came out absurd."
+   },
+   "sabe": {
+    "pt": "Conferir o tipo antes da conta, converter de propósito e tratar valores ausentes sem trocar por zero.",
+    "en": "Check the type before the sum, convert on purpose and handle missing values without turning them into zero."
+   }
+  },
+  {
+   "n": 3,
+   "nome": "Drawer",
+   "nome_pt": "Gaveta",
+   "ato": 1,
+   "missao": {
+    "pt": "Encontrar o pedido perdido no caderno do Avô Faisão.",
+    "en": "Find the lost order in Grandpa Pheasant's notebook."
+   },
+   "sabe": {
+    "pt": "Selecionar linhas e colunas com condições, inclusive quando nada é encontrado, e abrir listas.",
+    "en": "Select rows and columns with conditions, even when nothing is found, and open lists."
+   }
+  },
+  {
+   "n": 4,
+   "nome": "Ledger",
+   "nome_pt": "Caderno",
+   "ato": 2,
+   "missao": {
+    "pt": "Abrir um arquivo com vírgula decimal e acentos quebrados.",
+    "en": "Open a file with decimal commas and broken accents."
+   },
+   "sabe": {
+    "pt": "Importar com `readr` dizendo separador, decimal, codificação e tipos, com o original intacto.",
+    "en": "Import with `readr` stating separator, decimal mark, encoding and types, with the original untouched."
+   }
+  },
+  {
+   "n": 5,
+   "nome": "Comb",
+   "nome_pt": "Pente",
+   "ato": 2,
+   "missao": {
+    "pt": "Descobrir qual oficina dá prejuízo.",
+    "en": "Find out which workshop class loses money."
+   },
+   "sabe": {
+    "pt": "Encadear `filter`, `mutate`, `group_by` e `summarise`, e conferir o resumo com o total geral.",
+    "en": "Chain `filter`, `mutate`, `group_by` and `summarise`, and check the summary against the grand total."
+   }
+  },
+  {
+   "n": 6,
+   "nome": "Tidy",
+   "nome_pt": "Arrumação",
+   "ato": 2,
+   "missao": {
+    "pt": "Transformar meses espalhados em colunas em uma tabela usável.",
+    "en": "Turn months spread across columns into a usable table."
+   },
+   "sabe": {
+    "pt": "Passar do formato largo ao longo, separar células e decidir o que é repetido de verdade.",
+    "en": "Go from wide to long, split cells and decide what is truly duplicated."
+   }
+  },
+  {
+   "n": 7,
+   "nome": "Join",
+   "nome_pt": "Junção",
+   "ato": 2,
+   "missao": {
+    "pt": "Juntar vendas e clientes sem inventar dinheiro.",
+    "en": "Join sales and customers without inventing money."
+   },
+   "sabe": {
+    "pt": "Prever quantas linhas uma junção devolve, achar quem ficou sem par e proteger a soma.",
+    "en": "Predict how many rows a join returns, find the unmatched ones and protect the total."
+   }
+  },
+  {
+   "n": 8,
+   "nome": "Plume",
+   "nome_pt": "Pluma",
+   "ato": 3,
+   "missao": {
+    "pt": "Mostrar a queda das vendas sem enganar.",
+    "en": "Show the drop in sales without misleading."
+   },
+   "sabe": {
+    "pt": "Montar gráficos em camadas com `ggplot2` e justificar geometria, escala, título e fonte.",
+    "en": "Build layered charts with `ggplot2` and justify geometry, scale, title and source."
+   }
+  },
+  {
+   "n": 9,
+   "nome": "Pattern",
+   "nome_pt": "Padrão",
+   "ato": 3,
+   "missao": {
+    "pt": "Verificar se o papel mais grosso dura mais.",
+    "en": "Check whether thicker paper lasts longer."
+   },
+   "sabe": {
+    "pt": "Ler distribuições, relatar diferença com intervalo e ajustar uma reta sem afirmar causa.",
+    "en": "Read distributions, report a difference with its interval and fit a line without claiming cause."
+   }
+  },
+  {
+   "n": 10,
+   "nome": "Rhythm",
+   "nome_pt": "Ritmo",
+   "ato": 4,
+   "missao": {
+    "pt": "Gerar o resumo das doze lojas sem copiar e colar.",
+    "en": "Produce the summary for twelve shops without copy and paste."
+   },
+   "sabe": {
+    "pt": "Escrever funções com argumentos, repetir com `purrr` e testar o caso vazio com `testthat`.",
+    "en": "Write functions with arguments, repeat with `purrr` and test the empty case with `testthat`."
+   }
+  },
+  {
+   "n": 11,
+   "nome": "Binding",
+   "nome_pt": "Encadernação",
+   "ato": 4,
+   "missao": {
+    "pt": "Entregar um relatório que rode no computador da Dona Pavoa.",
+    "en": "Deliver a report that runs on Dona Pavoa's computer."
+   },
+   "sabe": {
+    "pt": "Montar um documento Quarto que roda do zero, fixar versões com `renv` e tirar dados pessoais.",
+    "en": "Build a Quarto document that runs from scratch, pin versions with `renv` and remove personal data."
+   }
+  },
+  {
+   "n": 12,
+   "nome": "Peacock Leaf",
+   "nome_pt": "Folha de pavão",
+   "ato": 4,
+   "missao": {
+    "pt": "Abrir a cauda com uma história bem contada.",
+    "en": "Open the tail with a well-told story."
+   },
+   "sabe": {
+    "pt": "Levar uma pergunta do dado cru a uma página que ajuda a decidir, com incerteza à vista.",
+    "en": "Take a question from raw data to a page that helps someone decide, with uncertainty in plain sight."
+   }
+  }
+ ]
+}

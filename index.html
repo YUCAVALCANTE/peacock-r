@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Curso de R grátis: análise de dados · Peacock.r</title>
+<meta name="description" content="Aprenda R jogando: vetores, dplyr, tidyr, ggplot2, regressão, Quarto e mais, com R de verdade no navegador. Grátis, em português e inglês.">
+<meta name="theme-color" content="#1b2140">
+<link rel="canonical" href="https://yucavalcante.com/peacock-r/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/peacock-r/">
+<link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Curso de R grátis: análise de dados · Peacock.r">
+<meta property="og:description" content="Aprenda R jogando: vetores, dplyr, tidyr, ggplot2, regressão, Quarto e mais, com R de verdade no navegador. Grátis, em português e inglês.">
+<meta property="og:url" content="https://yucavalcante.com/peacock-r/">
+<meta property="og:image" content="https://yucavalcante.com/peacock-r/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Course", "name": "Peacock.r · Curso de análise de dados com R", "url": "https://yucavalcante.com/peacock-r/", "image": "https://yucavalcante.com/peacock-r/img/og.jpg", "description": "Linguagem R do zero para análise de dados: vetores, tipos, data frames, dplyr, tidyr, junções, ggplot2, intervalos e regressão, funções, purrr, testthat, Quarto e renv, com R rodando no navegador.", "inLanguage": ["pt-BR", "en"], "isAccessibleForFree": true, "educationalLevel": "Iniciante a intermediário", "coursePrerequisites": "Nenhum. Não precisa saber programar nem estatística.", "teaches": ["linguagem R", "data frames", "dplyr", "tidyr", "readr", "junções de tabelas", "ggplot2", "intervalo de confiança", "regressão linear", "purrr", "testthat", "Quarto", "renv", "relatório reproduzível"], "provider": {"@type": "Organization", "name": "Code Fauna", "url": "https://yucavalcante.com/code-fauna/"}, "author": {"@type": "Person", "name": "Yury Cavalcante", "url": "https://yucavalcante.com/"}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "Online", "courseWorkload": "PT16H"}, "offers": {"@type": "Offer", "price": 0, "priceCurrency": "BRL", "category": "Free"}, "syllabusSections": [{"@type": "Syllabus", "name": "Mundo 1 · Gota", "description": "Vetores, contas e funções"}, {"@type": "Syllabus", "name": "Mundo 2 · Pigmento", "description": "Tipos, fator, data e valor ausente"}, {"@type": "Syllabus", "name": "Mundo 3 · Gaveta", "description": "Tabelas, listas e seleção"}, {"@type": "Syllabus", "name": "Mundo 4 · Caderno", "description": "Importar com readr: CSV, vírgula e acentos"}, {"@type": "Syllabus", "name": "Mundo 5 · Pente", "description": "dplyr: filter, mutate, group_by e summarise"}, {"@type": "Syllabus", "name": "Mundo 6 · Arrumação", "description": "tidyr: pivot_longer, separar e tirar repetidos"}, {"@type": "Syllabus", "name": "Mundo 7 · Junção", "description": "left_join, anti_join e chaves"}, {"@type": "Syllabus", "name": "Mundo 8 · Pluma", "description": "ggplot2: aes, geoms, escalas e facetas"}, {"@type": "Syllabus", "name": "Mundo 9 · Padrão", "description": "Distribuição, intervalo e regressão com lm"}, {"@type": "Syllabus", "name": "Mundo 10 · Ritmo", "description": "Funções próprias, purrr e testthat"}, {"@type": "Syllabus", "name": "Mundo 11 · Encadernação", "description": "Quarto, renv, parâmetros e dados pessoais"}, {"@type": "Syllabus", "name": "Mundo 12 · Folha de pavão", "description": "Da pergunta ao relatório publicado"}]}</script>
+<link rel="preload" href="fontes/young-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css?v=1">
+<link rel="stylesheet" href="css/jogo.css?v=1">
+<link rel="preload" href="img/logo.webp" as="image"><link rel="preload" href="img/atelie.webp" as="image"><link rel="preload" href="img/peacock.webp" as="image"><link rel="modulepreload" href="js/jogo/app.js">
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#app">Pular para o conteúdo / Skip to content</a>
+<header id="topo" class="topo"></header>
+<main id="app" tabindex="-1">
+  <div class="carregando">
+    <h1>Peacock.r: curso gratuito de R para análise de dados</h1>
+    <p>R é uma linguagem feita para trabalhar com dados. Com o Peacock, um pavão que marmoriza papel, você carrega arquivos bagunçados, arruma, desenha gráficos honestos e escreve um relatório que qualquer pessoa consegue refazer. São 12 mundos, 36 missões, um projeto final e certificado gratuito, em português e inglês, sem instalar nada.</p>
+    <p>Enchendo o tanque…</p>
+    <ol>
+      <li><a href="aulas/01/">Gota: Vetores, contas e funções</a> O papel que mais vende; A semana inteira de uma vez; Pergunte à função</li>
+      <li><a href="aulas/02/">Pigmento: Tipos, fator, data e valor ausente</a> A média que encolheu; Um texto no meio dos números; O vazio de propósito</li>
+      <li><a href="aulas/03/">Gaveta: Tabelas, listas e seleção</a> O pedido perdido; E, ou, e o que falta; Uma caixa dentro da outra</li>
+      <li><a href="aulas/04/">Caderno: Importar com readr: CSV, vírgula e acentos</a> Uma coluna só; SÃ£o LuÃ­s; O original não se toca</li>
+      <li><a href="aulas/05/">Pente: dplyr: filter, mutate, group_by e summarise</a> Um passo de cada vez; Um resumo por grupo; Qual oficina dá prejuízo?</li>
+      <li><a href="aulas/06/">Arrumação: tidyr: pivot_longer, separar e tirar repetidos</a> Os meses viraram colunas; Duas informações numa célula; Repetido ou parecido?</li>
+      <li><a href="aulas/07/">Junção: left_join, anti_join e chaves</a> Quem ficou sem par; Dinheiro inventado; Chaves que não batem</li>
+      <li><a href="aulas/08/">Pluma: ggplot2: aes, geoms, escalas e facetas</a> O azul que saiu vermelho; A queda no tamanho certo; Bonito, mas mostra o quê?</li>
+      <li><a href="aulas/09/">Padrão: Distribuição, intervalo e regressão com lm</a> O pedido médio que ninguém faz; Papel grosso dura mais?; A reta não sabe por quê</li>
+      <li><a href="aulas/10/">Ritmo: Funções próprias, purrr e testthat</a> A terceira cópia; Doze lojas de uma vez; A loja que não vendeu nada</li>
+      <li><a href="aulas/11/">Encadernação: Quarto, renv, parâmetros e dados pessoais</a> No meu computador funciona; Um relatório, doze lojas; O cliente do Farol</li>
+      <li><a href="aulas/12/">Folha de pavão: Da pergunta ao relatório publicado</a> A pergunta antes da tinta; Quando a cor muda a história; Uma página para decidir</li>
+    </ol>
+    <p><a href="ementa/">Ver a ementa completa</a></p>
+  </div>
+</main>
+<noscript><p class="carregando">O jogo precisa de JavaScript. As <a href="aulas/">aulas para ler</a> funcionam sem ele.</p></noscript>
+<script src="js/abrir.js"></script>
+</body>
+</html>

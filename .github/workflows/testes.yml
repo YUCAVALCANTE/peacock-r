@@ -24,6 +24,7 @@ jobs:
           python3 ferramentas/gerar_conteudo.py --conferir
           python3 ferramentas/gerar_paginas.py --conferir
           python3 ferramentas/conferir_respostas.py
+          node testes/niveis.mjs
       - name: Sintaxe do JavaScript
         run: for f in js/*.js js/jogo/*.js testes/*.mjs; do node --experimental-default-type=module --check "$f"; done
       - name: Manifest, ruleset e conteúdo são JSON válido
@@ -47,5 +48,6 @@ jobs:
           node testes/conta.mjs http://localhost:8765/
           node testes/nuvem.mjs http://localhost:8765/
           node testes/porta.mjs http://localhost:8765/
+          node testes/espera.mjs http://localhost:8765/
           node testes/aparelhos.mjs http://localhost:8765/
           node testes/acessibilidade.mjs http://localhost:8765/

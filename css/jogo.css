@@ -189,3 +189,13 @@ select { appearance: none; -webkit-appearance: none; min-height: 40px; max-width
 @media (max-width: 720px) { .entrada .slogan { font-size: 1.5rem; } }
 .carregando li a { display: inline-block; padding-block: 4px; }
 @media (max-width: 720px) { .tr-aqui { left: 21%; top: auto; bottom: 0; translate: -50% 30%; font-size: .8rem; padding: .42rem .7rem .46rem; } }
+
+/* o gesto de quem espera (js/jogo/espera.js): o Peacock vira a cabeça, faz uma mesura e diz oi */
+.guia { position: relative; }
+.oi { position: absolute; z-index: 2; padding: .2rem .6rem .28rem; background: var(--nanquim); color: #fff; font: 700 1rem/1.2 var(--tit); border-radius: 3px 12px 12px 12px; pointer-events: none; animation: oi 2.6s ease-out both; }
+.guia > .oi { left: calc(50% - 72px); bottom: 150px; }
+.acena .peacock-vivo, .acena .guia-ret { transform-origin: 40% 100%; animation: acena 2.4s ease-in-out 1; }
+.acena:not([data-humor=feliz], [data-humor=preocupa]) .gv-explica { opacity: 1; } .acena:not([data-humor=feliz], [data-humor=preocupa]) .gv-normal { opacity: 0; }
+@media (max-width: 1020px) { .guia > .oi { left: 56px; bottom: auto; top: -10px; } }
+@keyframes acena { 0%, 100% { transform: none; } 20%, 60% { transform: rotate(-5deg); } 40%, 80% { transform: rotate(2deg); } }
+@keyframes oi { 0% { opacity: 0; transform: scale(.6); } 12%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; } }

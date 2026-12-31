@@ -199,3 +199,9 @@ select { appearance: none; -webkit-appearance: none; min-height: 40px; max-width
 @media (max-width: 1020px) { .guia > .oi { left: 56px; bottom: auto; top: -10px; } }
 @keyframes acena { 0%, 100% { transform: none; } 20%, 60% { transform: rotate(-5deg); } 40%, 80% { transform: rotate(2deg); } }
 @keyframes oi { 0% { opacity: 0; transform: scale(.6); } 12%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+/* o Peacock vai de um mundo para o outro no mapa; clicar no bicho faz ele falar */
+.peacock-vivo { cursor: pointer; }
+.trecho-mapa { position: relative; } .trecho-mapa:has(> .marco-anda) { z-index: 3; }
+.marco-anda { position: absolute; z-index: 3; right: -12%; top: 40%; width: 54%; pointer-events: none; } .marco-anda img { display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 3px #0006); }
+@media (max-width: 720px) { .marco-anda { right: -5%; top: auto; bottom: -11%; width: 26%; } }

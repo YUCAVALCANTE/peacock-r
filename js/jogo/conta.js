@@ -70,6 +70,21 @@ async function provedoresAtivos() {
   return ativos;
 }
 
+// Se o login volta com erro, o Supabase põe error=... na busca e no # do endereço. Lê e limpa já ao carregar, antes de o
+// jogo usar o # como tela. Do endereço só aproveita o código curto, nunca o texto: um link qualquer poderia trazer texto falso.
+let erroDaVolta = (() => {
+  const busca = new URLSearchParams(location.search), hash = new URLSearchParams(location.hash.slice(1)), le = k => hash.get(k) || busca.get(k);
+  if (!le('error') && !le('error_code')) return null;
+  history.replaceState(history.state, '', location.pathname + (hash.has('error') || hash.has('error_code') ? '' : location.hash));
+  const codigo = [le('error_code'), le('error')].find(c => /^[a-z0-9_]{1,40}$/.test(c || '')) || '';
+  return { cancelou: le('error') === 'access_denied' && !/expired|disabled|banned/.test(codigo), codigo };
+})();
+const voltouComCodigo = /[?&]code=/.test(location.search);
+const textoDoErro = e => e.cancelou
+  ? L('A entrada foi cancelada antes do fim. Se quiser, tente de novo. O seu progresso continua neste aparelho.', 'Sign-in was cancelled before it finished. You can try again. Your progress is still on this device.')
+  : L('A entrada não foi concluída: o serviço de contas devolveu um erro. Tente de novo ou escolha outra opção. O seu progresso continua neste aparelho.', 'Sign-in did not finish: the account service returned an error. Try again or choose another option. Your progress is still on this device.') + (e.codigo ? L(` (código: ${e.codigo})`, ` (code: ${e.codigo})`) : '');
+function avisarErroDaVolta() { if (erroDaVolta && !U) abrirConta(textoDoErro(erroDaVolta)); erroDaVolta = null; }
+
 // Tira ?code=... do endereço depois da volta do login, sem perder a tela (#/...).
 function limparEndereco() {
   if (/[?&](code|error|error_description)=/.test(location.search)) history.replaceState(history.state, '', location.pathname + location.hash);
@@ -120,7 +135,7 @@ export async function iniciarConta(quandoMudar) {
   // ao trocar de aba ou fechar, o que falta subir sobe logo; se não der tempo, continua no aparelho e sobe na próxima abertura
   const jaVai = () => { if (envioT && U) { clearTimeout(envioT); enviar(); } };
   addEventListener('pagehide', jaVai); document.addEventListener('visibilitychange', () => { if (document.hidden) jaVai(); }); addEventListener('online', () => { if (sb && U) enviar(); });
-  if (!temSessao()) return;
+  if (!temSessao()) { avisarErroDaVolta(); return; }
   situacao = 'carregando';
   try {
     await conectar();
@@ -128,17 +143,18 @@ export async function iniciarConta(quandoMudar) {
     if (error) throw error;
     limparEndereco();
     if (data.session) await entrou(data.session);
-    else { situacao = 'fora'; aoMudar(); }
+    else { situacao = 'fora'; aoMudar(); if (voltouComCodigo) erroDaVolta ||= { cancelou: false, codigo: '' }; }
   } catch {
     limparEndereco();
-    situacao = 'fora'; aoMudar();
+    situacao = 'fora'; aoMudar(); if (voltouComCodigo) erroDaVolta ||= { cancelou: false, codigo: '' };
   }
+  avisarErroDaVolta();
 }
 
 async function entrar(p) {
   if (navigator.onLine === false) throw new Error('rede');
   await conectar();
-  const { error } = await sb.auth.signInWithOAuth({ provider: p, options: { redirectTo: location.origin + location.pathname, ...(p === 'azure' ? { scopes: 'email' } : {}) } });
+  const { error } = await sb.auth.signInWithOAuth({ provider: p, options: { redirectTo: location.origin + location.pathname, ...(p === 'azure' ? { scopes: 'email profile' } : {}) } });
   if (error) throw error;
 }
 
@@ -226,10 +242,10 @@ export function botaoConta() {
     U ? h('span', { class: 'inicial', 'aria-hidden': 'true' }, (nome.trim()[0] || '?').toUpperCase()) : [icone('cracha'), h('span', { class: 'cb-tx', 'aria-hidden': 'true' }, L('Entrar', 'Sign in'))]);
 }
 
-export function abrirConta() {
+export function abrirConta(erro = '') {
   const voltarFoco = document.activeElement;
   const fechar = () => { dlg.close(); dlg.remove(); if (voltarFoco?.isConnected) voltarFoco.focus?.(); };
-  const corpo = h('div', { class: 'conta-corpo' });
+  const corpo = h('div', { class: 'aj-corpo conta-corpo' });
   const dlg = h('dialog', { class: 'ajustes conta', 'aria-labelledby': 'ct-t' },
     h('div', { class: 'aj-cab' }, h('h2', { id: 'ct-t' }, U ? L('Sua conta', 'Your account') : L('Entrar na Code Fauna', 'Sign in to Code Fauna')),
       h('button', { class: 'botao-icone', type: 'button', 'aria-label': t('fechar'), onclick: fechar }, '✕')),
@@ -267,11 +283,11 @@ export function abrirConta() {
     return;
   }
 
-  const falhou = h('p', { class: 'aviso-apagar', role: 'status', hidden: true });
+  const falhou = h('p', { class: 'aviso-apagar', role: 'alert', hidden: !erro }, erro);
   const lista = h('div', { class: 'provedores', role: 'group', 'aria-label': L('Entrar com', 'Sign in with') }, h('p', { class: 'small' }, L('Carregando…', 'Loading…')));
   corpo.append(
     h('p', {}, L('Não precisa de conta para jogar. Entrando, o progresso fica salvo na nuvem, você continua em outro aparelho e pode emitir o certificado com código de validação. É a mesma conta dos outros jogos da Code Fauna.', 'You do not need an account to play. Signing in saves your progress in the cloud, lets you continue on another device and issue the certificate with a verification code. It is the same account as the other Code Fauna games.')),
-    lista, falhou,
+    falhou, lista,
     h('p', { class: 'small' }, L('Guardamos só o seu progresso neste jogo. Dá para baixar ou apagar tudo quando quiser.', 'We only store your progress in this game. You can download or delete everything whenever you like.')));
   provedoresAtivos().then(at => {
     // Se não deu para saber quais estão ligados, mostra os três; o Supabase avisa se algum não estiver.

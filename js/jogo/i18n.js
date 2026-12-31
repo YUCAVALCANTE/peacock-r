@@ -61,7 +61,7 @@ const T = {
     rodape: 'Peacock.r faz parte da Code Fauna. Gratuito e de código aberto. O ateliê, as pessoas e os cadernos de vendas são inventados; os dados dos pinguins são de verdade. Não tem ligação com a R Foundation nem com a Posit.', privacidade: 'Privacidade', termosUso: 'Termos de uso', ementa: 'Ementa', codigo: 'Código no GitHub',
     erroCarregar: 'O jogo não terminou de baixar. Pode ter sido a internet.', semArmazenamento: 'Este navegador não deixa guardar o progresso. Dá para jogar, mas ele some ao fechar.',
     oficina: 'Oficina livre', oficinaTx: 'R livre e tinta na água', fontes: 'Fontes e limites', pavao: 'O pavão e o papel de verdade', quemPeacock: 'Peacock', quemPavoa: 'Dona Pavoa', quemGalinhola: 'Galinhola', quemFaisao: 'Avô Faisão',
-    nivelNome1: 'Ovo', nivelNome2: 'Primeira gota', nivelNome3: 'Tinta firme', nivelNome4: 'Mão no pente', nivelNome5: 'Folha limpa', nivelNome6: 'Encadernação', nivelNome7: 'Cauda aberta',
+    nivelNome1: 'Ovo', nivelNome2: 'Primeira gota', nivelNome3: 'Tinta firme', nivelNome4: 'Mão no pente', nivelNome5: 'Folha limpa', nivelNome6: 'Encadernação', nivelNome7: 'Cauda aberta', nivelNome8: 'Cem olhos', nivelNome9: 'Obra assinada', nivelNome10: 'Ateliê próprio',
   },
   en: {
     tentarDeNovo: 'Try again',
@@ -91,7 +91,7 @@ const T = {
     rodape: 'Peacock.r is part of Code Fauna. Free and open source. The workshop, its people and its sales notebooks are made up; the penguin data are real. Not affiliated with the R Foundation or Posit.', privacidade: 'Privacy', termosUso: 'Terms of use', ementa: 'Syllabus', codigo: 'Code on GitHub',
     erroCarregar: 'The game didn\'t finish downloading. It may have been the connection.', semArmazenamento: 'This browser won\'t let us save progress. You can play, but it is lost when you close it.',
     oficina: 'Open workshop', oficinaTx: 'Free R and ink on water', fontes: 'Sources and limits', pavao: 'The real peacock and paper', quemPeacock: 'Peacock', quemPavoa: 'Dona Pavoa', quemGalinhola: 'Galinhola', quemFaisao: 'Grandpa Pheasant',
-    nivelNome1: 'Egg', nivelNome2: 'First drop', nivelNome3: 'Steady ink', nivelNome4: 'Hand on the comb', nivelNome5: 'Clean sheet', nivelNome6: 'Bookbinding', nivelNome7: 'Open tail',
+    nivelNome1: 'Egg', nivelNome2: 'First drop', nivelNome3: 'Steady ink', nivelNome4: 'Hand on the comb', nivelNome5: 'Clean sheet', nivelNome6: 'Bookbinding', nivelNome7: 'Open tail', nivelNome8: 'A hundred eyes', nivelNome9: 'Signed work', nivelNome10: 'Your own atelier',
   },
 };
 

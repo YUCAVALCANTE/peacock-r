@@ -15,7 +15,7 @@ Jogo gratuito e bilíngue (PT/EN) para aprender a **linguagem R** e análise de 
 - **Prever a corrente**: quantas linhas e colunas sobram depois de cada `|>`, com a tabela de cada passo à vista.
 - **Bancada**: mude um argumento, rode e compare as tentativas.
 - **Oficina livre**: um tanque de marmorizar papel que exporta o desenho em R, e uma mesa de R sem nota.
-- Certificado, revisão espaçada, "Já sei um pouco" e conta opcional.
+- Certificado, revisão espaçada, "Já sei um pouco" e conta.
 
 ## Os pacotes de bolso
 

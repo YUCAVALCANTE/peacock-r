@@ -45,7 +45,7 @@ async function abrir(preparar, nuvem = { existe: true, dados: null }) {
     pedidos.push(`${q.method()} ${u.slice(SB.length)}`);
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
     if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
-    if (u.includes('/auth/v1/settings')) return r.fulfill({ headers: cors, json: { external: { google: true, github: true, azure: false } } });
+    if (u.includes('/auth/v1/settings')) return r.fulfill({ headers: cors, json: { external: { google: true, github: true, azure: nuvem.azure || false } } });
     if (u.includes('/auth/v1/authorize')) return r.fulfill({ contentType: 'text/html', body: '<p>login simulado</p>' });
     if (u.includes(`/rest/v1/${TABELA}`)) {
       if (!nuvem.existe) return r.fulfill({ status: 404, headers: cors, json: { code: 'PGRST205', message: `Could not find the table 'public.${TABELA}' in the schema cache` } });
@@ -83,6 +83,35 @@ async function abrir(preparar, nuvem = { existe: true, dados: null }) {
     ok(u.searchParams.get('redirect_to') === BASE, `a volta é para o jogo (${u.searchParams.get('redirect_to')})`);
     ok(!!u.searchParams.get('code_challenge'), 'o login usa PKCE');
   }
+  ok(!erros.length, `sem erros na página: ${erros.join(' | ')}`);
+  await ctx.close();
+}
+
+// 3b) a janela com os três provedores: ícones do tamanho do texto, e só o miolo rola, no computador e no celular
+for (const [w, alt] of [[1280, 900], [390, 844], [390, 480]]) {
+  const { ctx, p } = await abrir(null, { existe: true, dados: null, azure: true });
+  await p.setViewportSize({ width: w, height: alt });
+  await p.locator('.conta-btn').first().click(); await p.getByRole('button', { name: 'Entrar com Microsoft' }).waitFor();
+  const m = await p.evaluate(() => { const c = document.querySelector('.conta-corpo'), d = document.querySelector('dialog.conta'), cab = d.querySelector('.aj-cab'), y = cab.getBoundingClientRect().top; c.scrollTop = 9999; d.scrollTop = 9999;
+    const f = d.getBoundingClientRect(), r = c.getBoundingClientRect(); return { icones: [...d.querySelectorAll('.marca-prov')].map(s => s.getBoundingClientRect()).map(q => [q.width, q.height]), parado: cab.getBoundingClientRect().top === y && d.scrollTop === 0, dentro: r.bottom <= f.bottom - 20 && f.top >= 0 && f.bottom <= innerHeight, lado: c.scrollWidth <= c.clientWidth }; });
+  ok(m.icones.length === 3 && m.icones.flat().every(x => x >= 16 && x <= 28), `${w}x${alt}: os três ícones são pequenos (${JSON.stringify(m.icones)})`);
+  ok(m.parado && m.dentro && m.lado, `${w}x${alt}: o conteúdo não passa por cima da moldura (${JSON.stringify(m)})`);
+  if (process.env.FOTOS) { await p.evaluate(() => { document.querySelector('.conta-corpo').scrollTop = 0; }); await p.screenshot({ path: `${process.env.FOTOS}/entrar-${w}x${alt}.png` }); }
+  if (w === 1280) { await p.getByRole('button', { name: 'Entrar com Microsoft' }).click(); await p.waitForURL(/\/auth\/v1\/authorize/); const e = new URL(p.url()).searchParams.get('scopes') || ''; ok(/email/.test(e) && /profile/.test(e), `a Microsoft recebe o pedido de e-mail e nome (${e})`); }
+  await ctx.close();
+}
+
+// 3c) o login volta com erro no endereço: o jogo diz o que houve, limpa o endereço e não repete o texto que veio no link
+for (const [volta, quer] of [['?error=server_error&error_code=unexpected_failure&error_description=TEXTO+DO+LINK#error=server_error&error_code=unexpected_failure&error_description=TEXTO+DO+LINK&sb=', /não foi concluída.*unexpected_failure/], ['#error=access_denied&error_description=TEXTO+DO+LINK', /cancelada/], ['?code=codigo-que-nao-vale', /não foi concluída/]]) {
+  const { ctx, p, erros } = await abrir();
+  await p.goto('about:blank'); await p.goto(BASE + volta);
+  const aviso = p.locator('dialog.conta [role=alert]'); const viu = await aviso.waitFor({ timeout: 10000 }).then(() => true, () => false);
+  ok(viu && quer.test(await aviso.textContent()), `${volta.slice(0, 24)}: a janela explica o erro`);
+  ok(!/TEXTO DO LINK/.test(await p.locator('body').textContent()), 'o texto do endereço não aparece na página');
+  ok(p.url() === BASE, `o endereço fica limpo (${p.url()})`);
+  if (process.env.FOTOS && /server_error/.test(volta)) await p.screenshot({ path: `${process.env.FOTOS}/erro.png` });
+  await p.reload(); await p.locator('.conta-btn').first().waitFor(); await p.waitForTimeout(500);
+  ok(await p.locator('dialog.conta').count() === 0, 'o aviso não volta ao recarregar');
   ok(!erros.length, `sem erros na página: ${erros.join(' | ')}`);
   await ctx.close();
 }

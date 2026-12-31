@@ -62,6 +62,7 @@ for (const [rot, disp] of telas) {
     const ir = async hash => { const m = hash.match(/missao\/(\w+)/); if (m) await p.evaluate(([id, k]) => { const e = JSON.parse(localStorage.getItem(k)); if (e?.missoes?.[id]) { e.missoes[id].passo = 0; localStorage.setItem(k, JSON.stringify(e)); } }, [m[1], CHAVE]).catch(() => {}); await p.goto(`${BASE}?a=${++vez}${hash}`); await p.waitForFunction(() => !document.querySelector(".carregando")); await p.locator('main h1, .foco-corpo h1').first().waitFor(); };
     await ir('#/'); await auditar(p, n('início'));
     await p.locator('.topo-acoes .botao-icone:not(.conta-btn)').first().click(); await p.locator('dialog.ajustes').waitFor(); await auditar(p, n('ajustes')); await p.keyboard.press('Escape');
+    await p.locator('.topo-acoes .conta-btn').first().click(); await p.locator('dialog.conta .provedor').first().waitFor(); await auditar(p, n('entrar')); await p.keyboard.press('Escape');
     await ir('#/mundo/7'); await auditar(p, n('mundo aberto'));
     await ir('#/diario'); await auditar(p, n('caderno'));
     await ir('#/conquistas'); await auditar(p, n('selos'));

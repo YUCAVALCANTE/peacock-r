@@ -1,5 +1,6 @@
 // Peacock.r: conversa com o R que roda no navegador (webR, em r/webr/, dentro de um worker). preparar() adianta o download;
 // rodar(pedido) devolve { sai, casos, passos, ok } ou { semR } se ele não abriu. Quem demora demais é encerrado e o R recomeça limpo.
+import { trabalhando } from './espera.js';
 const RAIZ = new URL('../../r/', import.meta.url).href;
 export const TEMPO = 12000; // conta só depois de começar a rodar; o download não entra
 let abrindo = null, webR = null, atual = null, fila = Promise.resolve();
@@ -44,5 +45,5 @@ async function executa(expr, aoRodar) {
 const emFila = f => { const p = fila.then(f, f); fila = p.catch(() => {}); return p; };
 export function rodar({ codigo, casos = [], antes = '', semente = 1 }, aoRodar) {
   const cs = casos.map(c => `list(${c.antes == null ? '' : `antes=${texto(c.antes)},`}teste=${texto(c.teste)})`).join(',');
-  return emFila(() => executa(`.json(.rodar(${texto(codigo)}, list(${cs}), ${texto(antes)}, ${semente}L))`, aoRodar));
+  return trabalhando(emFila(() => executa(`.json(.rodar(${texto(codigo)}, list(${cs}), ${texto(antes)}, ${semente}L))`, aoRodar)));
 }

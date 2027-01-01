@@ -205,3 +205,11 @@ select { appearance: none; -webkit-appearance: none; min-height: 40px; max-width
 .trecho-mapa { position: relative; } .trecho-mapa:has(> .marco-anda) { z-index: 3; }
 .marco-anda { position: absolute; z-index: 3; right: -12%; top: 40%; width: 54%; pointer-events: none; } .marco-anda img { display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 3px #0006); }
 @media (max-width: 720px) { .marco-anda { right: -5%; top: auto; bottom: -11%; width: 26%; } }
+
+/* conquista nova: o recorte de papel abre em leque, como a cauda; uma vez só */
+.novas li > :first-child { animation: papel-abre 0.95s ease-out 0.35s both; transform-origin: 50% 100%; }
+.novas li:nth-child(2) > :first-child { animation-delay: 0.8s; }
+.novas li:nth-child(3) > :first-child { animation-delay: 1.25s; }
+@keyframes papel-abre { 0% { opacity: 0; transform: scale(.2, .7) rotate(-34deg); } 50% { opacity: 1; transform: scale(1.06, 1) rotate(7deg); } 75% { transform: scale(.99, 1) rotate(-3deg); } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .novas li > :first-child { animation: none; } }
+.sem-movimento .novas li > :first-child { animation: none; }
